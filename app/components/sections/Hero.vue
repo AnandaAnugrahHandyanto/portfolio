@@ -35,15 +35,14 @@
 
         <!-- Buttons -->
         <div class="mt-12 lg:mt-16 flex flex-col sm:flex-row items-center justify-center gap-4 animate-slide-up animate-delay-300">
-          <a
-            href="#"
-            class="px-8 py-4 rounded-lg bg-accent text-bg font-medium text-base hover:bg-accent-hover transition-colors w-full sm:w-auto flex items-center justify-center gap-2"
-            download
-          >
-            Download Resume
-          </a>
-          <a
-            href="https://github.com/AnandaAnugrahHandyanto"
+        <a
+          href="#projects"
+          class="px-8 py-4 rounded-lg bg-accent text-bg font-medium text-base hover:bg-accent-hover transition-colors w-full sm:w-auto flex items-center justify-center gap-2"
+        >
+          View Projects
+        </a>
+        <a
+          href="https://github.com/AnandaAnugrahHandyanto"
             target="_blank"
             rel="noopener noreferrer"
             class="px-8 py-4 rounded-lg border border-border bg-bg-elevated/50 text-text font-medium text-base hover:border-accent/50 hover:bg-bg-elevated transition-colors w-full sm:w-auto flex items-center justify-center gap-2"
