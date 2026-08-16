@@ -1,75 +1,90 @@
-# Nuxt Minimal Starter
+# Ananda Anugrah Handyanto — Portfolio
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Personal portfolio website built with Nuxt 4, showcasing professional projects, technical expertise, and career experience.
 
-## Setup
+## Overview
 
-Make sure to install dependencies:
+A modern, responsive portfolio designed for high performance and maintainability. It serves as a central hub for professional identity, technical work, and verifiable credentials.
 
+## Features
+
+- **Responsive Design**: Mobile-first approach with a custom navigation drawer.
+- **Tech Showcase**: Categorized visualization of the full technology stack.
+- **Project Gallery**: Detailed project cards with technology tagging and live links.
+- **Credential Verification**: Structured certificate display with integrated verification links.
+- **Interactive Elements**: Three.js-powered particle background and smooth scroll navigation.
+- **Dark Mode**: Standardized dark theme utilizing Tailwind CSS v4.
+
+## Tech Stack
+
+- **Framework**: Nuxt 4, Vue 3
+- **Styling**: Tailwind CSS v4, PostCSS
+- **State & Utilities**: @vueuse/core, Pinia
+- **Icons**: Lucide Vue Next
+- **Graphics**: Three.js
+- **Animations**: Motion Vue
+- **Language**: TypeScript
+
+## Project Structure
+
+```text
+portofolio/
+├── app/
+│   ├── assets/        # Global CSS
+│   ├── components/    # Reusable UI components
+│   ├── composables/   # Navigation and state logic
+│   ├── layouts/       # Default page layouts
+│   └── app.vue        # Root application entry
+├── public/
+│   ├── images/
+│   │   ├── projects/      # Project preview images
+│   │   └── certificates/  # Certificate credentials
+│   └── favicon.ico
+├── nuxt.config.ts     # Nuxt configuration
+└── package.json       # Dependencies and scripts
+```
+
+## Local Development
+
+### Install dependencies
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
 ```
 
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
+### Development server
 ```bash
-# npm
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
-
-Build the application for production:
-
+### Production build
 ```bash
-# npm
 npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
 ```
 
-Locally preview production build:
-
+### Preview production build
 ```bash
-# npm
 npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## Customization
+
+### Content Management
+- **Projects**: Edit `/app/components/sections/Projects.vue` to update the `projects` array.
+- **Certificates**: Edit `/app/components/sections/Certificates.vue` to update the `certificates` array.
+- **Experience**: Edit `/app/components/sections/Experience.vue` to update the `timeline` array.
+- **Navigation**: Update the `sections` array in `/app/composables/useNavigation.ts`.
+
+### Images
+Place new images in the following directories:
+- **Projects**: `/public/images/projects/`
+- **Certificates**: `/public/images/certificates/`
+
+Use web-optimized formats (WebP preferred) and update the corresponding component `image` field with the relative path starting from `/images/...`.
+
+## Deployment
+
+Hosted at: [https://anandaanugrah.me](https://anandaanugrah.me)
+
+## Author
+
+Ananda Anugrah Handyanto

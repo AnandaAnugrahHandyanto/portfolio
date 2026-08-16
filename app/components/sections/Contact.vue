@@ -56,15 +56,15 @@ const contacts = [
   },
   {
     label: 'GitHub',
-    value: 'github.com/AnandaAnugrahHandyanto',
+    value: 'AnandaAnugrahHandyanto',
     icon: Github,
     href: 'https://github.com/AnandaAnugrahHandyanto',
   },
   {
     label: 'LinkedIn',
-    value: 'linkedin.com/in/anandaanugrah',
+    value: 'Ananda Anugrah Handyanto',
     icon: Linkedin,
-    href: 'https://linkedin.com/in/anandaanugrah',
+    href: 'https://www.linkedin.com/in/nandofingerstyle',
   },
 ] as const
 </script>
