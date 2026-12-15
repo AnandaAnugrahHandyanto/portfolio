@@ -28,11 +28,11 @@
               role="tab"
               :aria-selected="selectedIssuer === issuer"
               @click="selectedIssuer = issuer"
-              class="px-3.5 py-2 min-h-[44px] rounded-md text-sm font-medium border transition-colors"
+              class="px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium border transition-all duration-200 active:scale-95"
               :class="
                 selectedIssuer === issuer
-                  ? 'bg-text text-bg border-text'
-                  : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-border-strong'
+                  ? 'bg-accent-solid text-accent-fg border-accent-solid shadow-sm'
+                  : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-accent/50'
               "
             >
               {{ issuer }}
