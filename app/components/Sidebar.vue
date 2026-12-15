@@ -387,9 +387,9 @@ onUnmounted(() => {
             </a>
           </nav>
 
-          <div class="p-4 border-t border-border bg-bg-subtle/40 flex items-center justify-between">
-            <span class="font-mono-meta text-xs text-text-muted">Appearance</span>
-            <ThemeToggle />
+          <div class="p-4 border-t border-border bg-bg-subtle/40 flex items-center justify-between text-xs font-mono-meta text-text-muted">
+            <span>Ananda A. H.</span>
+            <span>{{ locale.toUpperCase() }}</span>
           </div>
         </aside>
       </div>
