@@ -117,6 +117,7 @@ import {
   SunMoon,
   Sparkles,
   ExternalLink,
+  Terminal,
 } from 'lucide-vue-next'
 import MacWindowBar from '~/components/MacWindowBar.vue'
 import { scrollToSection } from '~/composables/useNavigation'
@@ -130,6 +131,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'toggle-motion'): void
+  (e: 'open-terminal'): void
 }>()
 
 const { toggleTheme } = useTheme()
@@ -211,6 +213,15 @@ const commands: CommandItem[] = [
     keywords: 'contact email hire message',
     icon: Mail,
     action: () => scrollToSection('contact'),
+  },
+  {
+    id: 'act-terminal',
+    label: 'Open Interactive Terminal (zsh)',
+    hint: 'Run whoami, neofetch, projects, stack, and more',
+    group: 'Action',
+    keywords: 'terminal cli shell zsh neofetch bash',
+    icon: Terminal,
+    action: () => emit('open-terminal'),
   },
   {
     id: 'act-copy-email',

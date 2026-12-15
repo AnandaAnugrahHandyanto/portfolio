@@ -6,10 +6,12 @@ import { useScrollReveal } from '~/composables/useScrollReveal'
 import { useTilt3D } from '~/composables/useTilt3D'
 import GlobalScene3D from '~/components/GlobalScene3D.vue'
 import CommandPalette from '~/components/CommandPalette.vue'
+import InteractiveTerminal from '~/components/InteractiveTerminal.vue'
 import Sidebar from '~/components/Sidebar.vue'
 import Footer from '~/components/Footer.vue'
 import Hero from '~/components/sections/Hero.vue'
 import Projects from '~/components/sections/Projects.vue'
+import GitHubActivity from '~/components/sections/GitHubActivity.vue'
 import About from '~/components/sections/About.vue'
 import TechStack from '~/components/sections/TechStack.vue'
 import Experience from '~/components/sections/Experience.vue'
@@ -19,6 +21,7 @@ import Contact from '~/components/sections/Contact.vue'
 const sidebarCollapsed = ref(false)
 const motionPaused = ref(false)
 const paletteOpen = ref(false)
+const terminalOpen = ref(false)
 
 const onShortcut = (e: KeyboardEvent) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -66,12 +69,19 @@ useTilt3D()
       @toggle-collapse="sidebarCollapsed = !sidebarCollapsed"
       @toggle-motion="motionPaused = !motionPaused"
       @open-palette="paletteOpen = true"
+      @open-terminal="terminalOpen = true"
     />
 
     <CommandPalette
       :open="paletteOpen"
       @close="paletteOpen = false"
       @toggle-motion="motionPaused = !motionPaused"
+      @open-terminal="terminalOpen = true"
+    />
+
+    <InteractiveTerminal
+      :open="terminalOpen"
+      @close="terminalOpen = false"
     />
 
     <div
@@ -81,6 +91,7 @@ useTilt3D()
       <main id="main-content" class="flex-1">
         <Hero :motion-paused="motionPaused" @toggle-motion="motionPaused = !motionPaused" />
         <Projects />
+        <GitHubActivity />
         <About />
         <TechStack />
         <Experience />

@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   Search,
+  Terminal,
 } from 'lucide-vue-next'
 import ThemeToggle from '~/components/ThemeToggle.vue'
 import { scrollToSection } from '~/composables/useNavigation'
@@ -29,6 +30,7 @@ const emit = defineEmits<{
   (e: 'toggle-collapse'): void
   (e: 'toggle-motion'): void
   (e: 'open-palette'): void
+  (e: 'open-terminal'): void
 }>()
 
 const mobileOpen = ref(false)
@@ -100,6 +102,14 @@ onUnmounted(() => {
       </a>
 
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          @click="emit('open-terminal')"
+          class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-border bg-bg-elevated text-text-muted hover:text-text hover:border-accent/50 transition-colors"
+          aria-label="Open interactive terminal"
+        >
+          <Terminal class="w-4 h-4" aria-hidden="true" />
+        </button>
         <button
           type="button"
           @click="emit('open-palette')"
@@ -183,8 +193,8 @@ onUnmounted(() => {
       />
     </div>
 
-    <!-- Spotlight Command Palette Trigger -->
-    <div class="px-3 pt-3">
+    <!-- Spotlight & Terminal Triggers -->
+    <div class="px-3 pt-3 space-y-2">
       <button
         type="button"
         @click="emit('open-palette')"
@@ -202,6 +212,26 @@ onUnmounted(() => {
           class="font-mono-meta text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated border border-border text-text-muted"
         >
           ⌘K
+        </span>
+      </button>
+
+      <button
+        type="button"
+        @click="emit('open-terminal')"
+        class="w-full flex items-center gap-2.5 px-3 min-h-[40px] rounded-xl border border-border bg-bg-subtle/60 text-text-muted hover:text-text hover:border-accent/50 transition-colors"
+        :class="props.collapsed ? 'justify-center px-0' : 'justify-between'"
+        aria-label="Open Interactive Terminal"
+        title="Interactive Terminal"
+      >
+        <span class="inline-flex items-center gap-2">
+          <Terminal class="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+          <span v-if="!props.collapsed" class="text-xs font-medium">Terminal</span>
+        </span>
+        <span
+          v-if="!props.collapsed"
+          class="font-mono-meta text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated border border-border text-text-muted"
+        >
+          zsh
         </span>
       </button>
     </div>
