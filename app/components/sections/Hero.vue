@@ -3,15 +3,7 @@
     id="home"
     class="relative min-h-screen flex items-center overflow-hidden border-b border-border"
     aria-labelledby="hero-title"
-    @mousemove="onPointerMove"
   >
-    <!-- Interactive Three.js 3D Geometric Scene (pausable, reduced-motion safe) -->
-    <div
-      ref="threeContainer"
-      class="absolute inset-0 w-full h-full pointer-events-none"
-      aria-hidden="true"
-    />
-
     <div class="container-editorial relative z-10 py-16 sm:py-24 lg:py-28 w-full">
       <div class="grid lg:grid-cols-12 gap-12 lg:gap-10 items-end">
         <!-- Left: Giant Swiss Editorial Display Name -->
@@ -41,7 +33,7 @@
           class="lg:col-span-5 lg:pb-2 reveal-up"
           style="animation-delay: 240ms"
         >
-          <div class="glass-window tilt-3d rounded-2xl overflow-hidden" data-tilt-max="6">
+          <div class="glass-window tilt-3d rounded-3xl overflow-hidden" data-tilt-max="6">
             <MacWindowBar
               title="ananda@portfolio ~ /overview"
               :badge="heroCollapsed ? 'MINIMIZED' : '3D LIVE'"
@@ -80,11 +72,11 @@
                 <span>Available for contract &amp; full-time roles</span>
                 <button
                   type="button"
-                  @click="toggleMotion"
+                  @click="$emit('toggle-motion')"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border border-border hover:border-accent/60 hover:text-text transition-colors"
-                  :aria-pressed="isPaused"
+                  :aria-pressed="motionPaused"
                 >
-                  <span>{{ isPaused ? 'Resume 3D' : 'Pause 3D' }}</span>
+                  <span>{{ motionPaused ? 'Resume 3D' : 'Pause 3D' }}</span>
                 </button>
               </div>
             </div>
@@ -107,172 +99,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import * as THREE from 'three'
+import { ref } from 'vue'
 import MacWindowBar from '~/components/MacWindowBar.vue'
 
-const threeContainer = ref<HTMLElement | null>(null)
-const isPaused = ref(false)
+defineProps<{
+  motionPaused: boolean
+}>()
+
+defineEmits<{
+  (e: 'toggle-motion'): void
+}>()
+
 const heroCollapsed = ref(false)
-
-let renderer: THREE.WebGLRenderer | null = null
-let scene: THREE.Scene | null = null
-let camera: THREE.PerspectiveCamera | null = null
-let coreGroup: THREE.Group | null = null
-let outerRing: THREE.Mesh | null = null
-let particles: THREE.Points | null = null
-let rafId: number | null = null
-
-let targetRotX = 0
-let targetRotY = 0
-
-function onPointerMove(e: MouseEvent) {
-  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  const nx = (e.clientX - rect.left) / rect.width - 0.5
-  const ny = (e.clientY - rect.top) / rect.height - 0.5
-  targetRotY = nx * 0.65
-  targetRotX = ny * 0.45
-}
-
-function toggleMotion() {
-  isPaused.value = !isPaused.value
-  if (!isPaused.value) {
-    startLoop()
-  } else if (rafId !== null) {
-    cancelAnimationFrame(rafId)
-    rafId = null
-  }
-}
-
-function startLoop() {
-  if (rafId !== null) return
-  const tick = () => {
-    if (!renderer || !scene || !camera || !coreGroup || !outerRing || !particles) return
-
-    coreGroup.rotation.y += 0.0045
-    coreGroup.rotation.x += 0.002
-    coreGroup.rotation.y += (targetRotY - coreGroup.rotation.y) * 0.03
-    coreGroup.rotation.x += (targetRotX - coreGroup.rotation.x) * 0.03
-
-    outerRing.rotation.z -= 0.003
-    outerRing.rotation.x += 0.0015
-
-    particles.rotation.y -= 0.0008
-
-    renderer.render(scene, camera)
-
-    if (!isPaused.value) {
-      rafId = requestAnimationFrame(tick)
-    } else {
-      rafId = null
-    }
-  }
-  rafId = requestAnimationFrame(tick)
-}
-
-function handleResize() {
-  if (!renderer || !camera || !threeContainer.value) return
-  const w = threeContainer.value.clientWidth
-  const h = threeContainer.value.clientHeight
-  camera.aspect = w / h
-  camera.updateProjectionMatrix()
-  renderer.setSize(w, h)
-  if (scene) renderer.render(scene, camera)
-}
-
-onMounted(() => {
-  if (!import.meta.client || !threeContainer.value) return
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  isPaused.value = prefersReduced
-
-  const width = threeContainer.value.clientWidth
-  const height = threeContainer.value.clientHeight
-
-  scene = new THREE.Scene()
-  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100)
-  camera.position.set(0, 0, 14)
-
-  renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })
-  renderer.setSize(width, height)
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-  threeContainer.value.appendChild(renderer.domElement)
-
-  // 3D Wireframe Icosahedron + Inner Octahedron in Warm Orange
-  coreGroup = new THREE.Group()
-  coreGroup.position.set(2.4, 0.4, 0)
-
-  const icoGeo = new THREE.IcosahedronGeometry(3.2, 1)
-  const icoMat = new THREE.MeshBasicMaterial({
-    color: 0xf97316,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.28,
-  })
-  const icoMesh = new THREE.Mesh(icoGeo, icoMat)
-  coreGroup.add(icoMesh)
-
-  const innerGeo = new THREE.OctahedronGeometry(1.7, 0)
-  const innerMat = new THREE.MeshBasicMaterial({
-    color: 0xfb923c,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.4,
-  })
-  const innerMesh = new THREE.Mesh(innerGeo, innerMat)
-  coreGroup.add(innerMesh)
-
-  // Orbiting 3D Torus Ring
-  const ringGeo = new THREE.TorusGeometry(4.6, 0.035, 16, 80)
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0xf97316,
-    transparent: true,
-    opacity: 0.35,
-  })
-  outerRing = new THREE.Mesh(ringGeo, ringMat)
-  outerRing.rotation.x = Math.PI / 3
-  coreGroup.add(outerRing)
-
-  scene.add(coreGroup)
-
-  // 3D Floating Dust Field
-  const count = 140
-  const positions = new Float32Array(count * 3)
-  for (let i = 0; i < count; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 26
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 16
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 12
-  }
-  const pGeo = new THREE.BufferGeometry()
-  pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-  const pMat = new THREE.PointsMaterial({
-    color: 0xf97316,
-    size: 0.07,
-    transparent: true,
-    opacity: 0.45,
-  })
-  particles = new THREE.Points(pGeo, pMat)
-  scene.add(particles)
-
-  renderer.render(scene, camera)
-
-  if (!prefersReduced) {
-    startLoop()
-  }
-
-  window.addEventListener('resize', handleResize)
-})
-
-onUnmounted(() => {
-  if (rafId !== null) cancelAnimationFrame(rafId)
-  if (import.meta.client) {
-    window.removeEventListener('resize', handleResize)
-  }
-  if (renderer) {
-    renderer.dispose()
-    if (threeContainer.value?.contains(renderer.domElement)) {
-      threeContainer.value.removeChild(renderer.domElement)
-    }
-  }
-})
 </script>

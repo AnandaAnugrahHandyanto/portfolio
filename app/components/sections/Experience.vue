@@ -17,12 +17,13 @@
         </h2>
       </div>
 
-      <!-- Swiss Editorial Ledger -->
-      <div class="border-t border-border divide-y divide-border">
+      <!-- Swiss Editorial 3D Glass Ledger -->
+      <div class="space-y-4">
         <article
           v-for="(item, index) in timeline"
           :key="item.id"
-          class="group grid md:grid-cols-12 gap-4 md:gap-8 py-8 sm:py-10 items-start"
+          class="group glass-window tilt-3d rounded-2xl grid md:grid-cols-12 gap-4 md:gap-8 p-6 sm:p-8 items-start"
+          data-tilt-max="4"
           data-reveal
           :style="{ '--reveal-delay': `${index * 70}ms` }"
         >

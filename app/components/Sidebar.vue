@@ -20,10 +20,12 @@ const props = defineProps<{
   activeSection: string
   scrollProgress: number
   collapsed: boolean
+  motionPaused: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'toggle-collapse'): void
+  (e: 'toggle-motion'): void
 }>()
 
 const mobileOpen = ref(false)
@@ -115,7 +117,7 @@ onUnmounted(() => {
   <!-- Desktop Collapsible Glass Sidebar (>= lg) -->
   <aside
     aria-label="Primary sidebar navigation"
-    class="hidden lg:flex fixed top-4 left-4 bottom-4 z-50 flex-col glass-window rounded-2xl overflow-hidden transition-[width] duration-300 ease-out"
+    class="hidden lg:flex fixed top-4 left-4 bottom-4 z-50 flex-col glass-window rounded-3xl overflow-hidden transition-[width] duration-300 ease-out"
     :class="props.collapsed ? 'w-[76px]' : 'w-[248px]'"
   >
     <!-- macOS Traffic Lights + Collapse Toggle -->
@@ -185,7 +187,7 @@ onUnmounted(() => {
         :key="item.id"
         :href="`#${item.id}`"
         @click.prevent="handleNavClick(item.id)"
-        class="group relative flex items-center gap-3 rounded-xl min-h-[44px] transition-all duration-200"
+        class="group relative flex items-center gap-3 rounded-2xl min-h-[44px] transition-all duration-200"
         :class="[
           props.collapsed ? 'justify-center px-0' : 'px-3',
           activeSection === item.id
@@ -217,12 +219,18 @@ onUnmounted(() => {
 
     <!-- Footer Controls -->
     <div
-      class="p-3 border-t border-border bg-bg-subtle/40 flex items-center"
-      :class="props.collapsed ? 'justify-center' : 'justify-between'"
+      class="p-3 border-t border-border bg-bg-subtle/40 flex items-center gap-2"
+      :class="props.collapsed ? 'flex-col justify-center' : 'justify-between'"
     >
-      <span v-if="!props.collapsed" class="font-mono-meta text-[11px] text-text-muted">
-        Theme
-      </span>
+      <button
+        type="button"
+        @click="emit('toggle-motion')"
+        class="inline-flex items-center justify-center px-2.5 h-10 rounded-xl border border-border bg-bg-elevated text-[11px] font-mono-meta text-text-muted hover:text-text hover:border-accent/50 transition-colors"
+        :aria-pressed="props.motionPaused"
+        :title="props.motionPaused ? 'Resume 3D background' : 'Pause 3D background'"
+      >
+        {{ props.collapsed ? (props.motionPaused ? '3D' : '3D*') : (props.motionPaused ? 'Resume 3D' : 'Pause 3D') }}
+      </button>
       <ThemeToggle />
     </div>
   </aside>
@@ -245,7 +253,7 @@ onUnmounted(() => {
         <aside
           id="mobile-sidebar"
           aria-label="Mobile sidebar navigation"
-          class="fixed top-3 right-3 bottom-3 w-[82vw] max-w-[320px] glass-window rounded-2xl flex flex-col overflow-hidden"
+          class="fixed top-3 right-3 bottom-3 w-[82vw] max-w-[320px] glass-window rounded-3xl flex flex-col overflow-hidden"
         >
           <div class="flex items-center justify-between px-4 py-3.5 border-b border-border bg-bg-subtle/60">
             <div class="flex items-center gap-2">

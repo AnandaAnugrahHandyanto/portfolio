@@ -17,11 +17,16 @@ export function useTilt3D() {
 
       const onMove = (e: MouseEvent) => {
         const rect = el.getBoundingClientRect()
+        const px = ((e.clientX - rect.left) / rect.width) * 100
+        const py = ((e.clientY - rect.top) / rect.height) * 100
         const x = (e.clientX - rect.left) / rect.width - 0.5
         const y = (e.clientY - rect.top) / rect.height - 0.5
         const rotateY = (x * maxTilt * 2).toFixed(2)
         const rotateX = (-y * maxTilt * 2).toFixed(2)
-        el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(8px)`
+
+        el.style.setProperty('--tilt-x', `${px.toFixed(1)}%`)
+        el.style.setProperty('--tilt-y', `${py.toFixed(1)}%`)
+        el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(14px)`
       }
 
       const onLeave = () => {

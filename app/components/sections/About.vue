@@ -36,12 +36,13 @@
           </div>
         </div>
 
-        <!-- Right column: Numbered architectural manifesto rows -->
-        <div class="lg:col-span-7 divide-y divide-border border-t border-b border-border">
+        <!-- Right column: Numbered architectural 3D glass manifesto cards -->
+        <div class="lg:col-span-7 space-y-4">
           <article
             v-for="(item, index) in principles"
             :key="item.title"
-            class="group py-7 sm:py-9 flex flex-col sm:flex-row gap-4 sm:gap-8 items-start transition-colors duration-200"
+            class="group glass-window tilt-3d rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-7 items-start"
+            data-tilt-max="4"
             data-reveal
             :style="{ '--reveal-delay': `${index * 60}ms` }"
           >
