@@ -270,6 +270,33 @@
   transform: translateY(-6px) scale(0.99);
 }
 
+/* Silky 60/120fps GPU-composited macOS Genie transition for Mobile Sidebar */
+.mac-genie-enter-active {
+  transform-origin: calc(100% - 20px) 16px;
+  will-change: transform, opacity;
+  transition:
+    transform 0.46s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.28s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.mac-genie-leave-active {
+  transform-origin: calc(100% - 20px) 16px;
+  will-change: transform, opacity;
+  transition:
+    transform 0.34s cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 0.28s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+.mac-genie-enter-from {
+  opacity: 0;
+  transform: translate3d(16px, -14px, 0) scale(0.16, 0.08) skewX(-6deg) skewY(3deg);
+}
+
+.mac-genie-leave-to {
+  opacity: 0;
+  transform: translate3d(18px, -16px, 0) scale(0.12, 0.06) skewX(-8deg) skewY(4deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -318,13 +318,14 @@ onUnmounted(() => {
     </div>
   </aside>
 
-  <!-- Mobile Slide-Over Glass Drawer (< lg) -->
+  <!-- Mobile Slide-Over Glass Drawer (< lg) with macOS Genie effect -->
   <Teleport to="body">
     <Transition
-      enter-active-class="transition duration-200 ease-out"
+      :duration="{ enter: 460, leave: 340 }"
+      enter-active-class="transition-opacity duration-300 ease-out"
       enter-from-class="opacity-0"
       enter-to-class="opacity-100"
-      leave-active-class="transition duration-150 ease-in"
+      leave-active-class="transition-opacity duration-300 ease-in"
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
@@ -336,11 +337,13 @@ onUnmounted(() => {
         @wheel.stop
         @touchmove.stop
       >
-        <aside
-          id="mobile-sidebar"
-          aria-label="Mobile sidebar navigation"
-          class="fixed top-3 right-3 bottom-3 w-[82vw] max-w-[320px] glass-window rounded-3xl flex flex-col overflow-hidden"
-        >
+        <Transition name="mac-genie" appear>
+          <aside
+            v-if="mobileOpen"
+            id="mobile-sidebar"
+            aria-label="Mobile sidebar navigation"
+            class="fixed top-3 right-3 bottom-3 w-[82vw] max-w-[320px] glass-window rounded-3xl flex flex-col overflow-hidden"
+          >
           <div class="flex items-center justify-between px-4 py-3.5 border-b border-border bg-bg-subtle/60">
             <div class="flex items-center gap-2">
               <button
@@ -391,7 +394,8 @@ onUnmounted(() => {
             <span>Ananda A. H.</span>
             <span>{{ locale.toUpperCase() }}</span>
           </div>
-        </aside>
+          </aside>
+        </Transition>
       </div>
     </Transition>
   </Teleport>
