@@ -39,12 +39,27 @@
             </button>
           </div>
 
-          <!-- Terminal Output -->
-          <div
-            ref="outputRef"
-            data-lenis-prevent
-            class="flex-1 overflow-y-auto overscroll-contain p-5 font-mono-meta text-xs sm:text-sm space-y-3 bg-bg/75"
-          >
+          <!-- Terminal Output + Optional Orange Matrix Overlay -->
+          <div class="relative flex-1 overflow-hidden flex flex-col">
+            <div
+              v-if="matrixActive"
+              class="absolute inset-0 z-20 bg-[#08070a]/95 flex flex-col"
+            >
+              <canvas ref="matrixCanvas" class="w-full h-full block" />
+              <button
+                type="button"
+                @click.stop="stopMatrix"
+                class="absolute bottom-4 right-4 px-3.5 py-2 min-h-[36px] rounded-xl bg-accent-solid text-accent-fg font-mono-meta text-xs font-semibold hover:bg-accent-hover transition-colors"
+              >
+                Stop Matrix (ESC)
+              </button>
+            </div>
+
+            <div
+              ref="outputRef"
+              data-lenis-prevent
+              class="flex-1 overflow-y-auto overscroll-contain p-5 font-mono-meta text-xs sm:text-sm space-y-3 bg-bg/75"
+            >
             <div v-for="(entry, i) in history" :key="i" class="space-y-1">
               <div v-if="entry.command" class="flex items-center gap-2">
                 <span class="text-accent font-semibold">ananda@portfolio</span>
@@ -78,6 +93,7 @@
                 @keydown.down.prevent="browseHistory(1)"
               />
             </form>
+            </div>
           </div>
         </div>
       </div>
@@ -97,15 +113,79 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'close'): void
+  (e: 'set-shape', shape: 'icosahedron' | 'torusknot' | 'cube' | 'helix'): void
 }>()
 
 const { toggleTheme, isDark } = useTheme()
 const inputRef = ref<HTMLInputElement | null>(null)
 const outputRef = ref<HTMLElement | null>(null)
+const matrixCanvas = ref<HTMLCanvasElement | null>(null)
+const matrixActive = ref(false)
+let matrixTimer: ReturnType<typeof setInterval> | null = null
 const input = ref('')
 
-const quickCommands = ['help', 'neofetch', 'whoami', 'projects', 'stack', 'contact', 'clear'] as const
-const allCommands = ['help', 'whoami', 'neofetch', 'projects', 'stack', 'certs', 'contact', 'theme', 'clear', 'exit']
+const quickCommands = ['help', 'neofetch', '3d knot', '3d helix', 'ping', 'matrix', 'clear'] as const
+const allCommands = [
+  'help',
+  'whoami',
+  'neofetch',
+  'projects',
+  'stack',
+  'certs',
+  'contact',
+  'theme',
+  'ping',
+  'uptime',
+  'matrix',
+  '3d ico',
+  '3d knot',
+  '3d cube',
+  '3d helix',
+  'clear',
+  'exit',
+]
+
+const startMatrix = async () => {
+  matrixActive.value = true
+  await nextTick()
+  const canvas = matrixCanvas.value
+  if (!canvas) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+
+  canvas.width = canvas.clientWidth
+  canvas.height = canvas.clientHeight
+  const fontSize = 14
+  const cols = Math.floor(canvas.width / fontSize)
+  const drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -20))
+  const chars = '01ANANDALARAVELVUENUXT3D<>/{}[]'
+
+  if (matrixTimer) clearInterval(matrixTimer)
+  matrixTimer = setInterval(() => {
+    ctx.fillStyle = 'rgba(8, 7, 10, 0.14)'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = '#f97316'
+    ctx.font = `${fontSize}px monospace`
+
+    for (let i = 0; i < drops.length; i++) {
+      const char = chars[Math.floor(Math.random() * chars.length)]
+      ctx.fillText(char, i * fontSize, drops[i] * fontSize)
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0
+      }
+      drops[i]++
+    }
+  }, 45)
+}
+
+const stopMatrix = () => {
+  matrixActive.value = false
+  if (matrixTimer) {
+    clearInterval(matrixTimer)
+    matrixTimer = null
+  }
+  focusInput()
+}
 
 interface TerminalEntry {
   command?: string
@@ -165,6 +245,10 @@ const executeCommand = async (raw: string) => {
         '  stack      List core languages, frameworks, and DevOps tools',
         '  certs      Show certification summary',
         '  contact    Display direct email, GitHub, and LinkedIn',
+        '  3d <mode>  Switch 3D background (ico | knot | cube | helix)',
+        '  ping       Check portfolio server latency',
+        '  uptime     Show current session uptime',
+        '  matrix     Run orange matrix rain easter egg (ESC to stop)',
         '  theme      Toggle Light / Dark frosted glass mode',
         '  clear      Clear terminal output',
         '  exit       Close terminal window',
@@ -227,6 +311,40 @@ const executeCommand = async (raw: string) => {
       toggleTheme()
       output = `Theme switched to ${isDark.value ? 'Dark' : 'Light'} mode.`
       break
+    case 'ping':
+      output = [
+        'PING anandaanugrah.me (edge): 56 data bytes',
+        '64 bytes from anandaanugrah.me: icmp_seq=1 ttl=58 time=12.4 ms',
+        '64 bytes from anandaanugrah.me: icmp_seq=2 ttl=58 time=11.8 ms',
+        '--- anandaanugrah.me ping statistics ---',
+        '2 packets transmitted, 2 received, 0% packet loss',
+      ].join('\n')
+      break
+    case 'uptime':
+      output = `up ${Math.max(1, Math.floor(performance.now() / 1000))}s, 1 interactive user, load average: 0.12, 0.08, 0.04`
+      break
+    case 'matrix':
+      output = 'Launching orange matrix rain... Press ESC or click Stop Matrix to exit.'
+      startMatrix()
+      break
+    case '3d ico':
+    case '3d icosahedron':
+      emit('set-shape', 'icosahedron')
+      output = '3D geometry switched to: Icosahedron + Dual Rings.'
+      break
+    case '3d knot':
+    case '3d torusknot':
+      emit('set-shape', 'torusknot')
+      output = '3D geometry switched to: TorusKnot.'
+      break
+    case '3d cube':
+      emit('set-shape', 'cube')
+      output = '3D geometry switched to: Nested Wireframe Cube.'
+      break
+    case '3d helix':
+      emit('set-shape', 'helix')
+      output = '3D geometry switched to: Double DNA Helix.'
+      break
     default:
       output = `zsh: command not found: ${cmd}. Type "help" for available commands.`
       isError = true
@@ -269,7 +387,11 @@ watch(
 
 const onKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && props.open) {
-    emit('close')
+    if (matrixActive.value) {
+      stopMatrix()
+    } else {
+      emit('close')
+    }
   }
 }
 
@@ -278,6 +400,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  stopMatrix()
   setScrollLocked(false)
   if (import.meta.client) window.removeEventListener('keydown', onKeydown)
 })

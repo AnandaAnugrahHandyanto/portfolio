@@ -68,14 +68,14 @@
                 </a>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border text-xs font-mono-meta text-text-muted">
-                <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border text-xs font-mono-meta text-text-muted">
+                <div class="flex flex-wrap items-center gap-2">
                   <span>{{ t.hero.status }}</span>
                   <span class="px-2 py-0.5 rounded bg-bg-subtle border border-border text-text font-medium">
                     {{ jakartaTime || '--:--' }} WIB
                   </span>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     @click="$emit('open-recruiter')"
@@ -90,6 +90,27 @@
                     :aria-pressed="motionPaused"
                   >
                     <span>{{ motionPaused ? t.nav.resume3d : t.nav.pause3d }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Interactive 3D Shape Switcher -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60 text-[11px] font-mono-meta">
+                <span class="text-text-muted">3D Geometry:</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <button
+                    v-for="item in shapes"
+                    :key="item.id"
+                    type="button"
+                    @click="$emit('set-shape', item.id)"
+                    class="px-2.5 py-1 min-h-[30px] rounded-lg border transition-colors"
+                    :class="
+                      activeShape === item.id
+                        ? 'bg-accent-solid text-accent-fg border-accent-solid'
+                        : 'bg-bg-subtle/60 text-text-muted border-border hover:text-text hover:border-accent/50'
+                    "
+                  >
+                    {{ item.label }}
                   </button>
                 </div>
               </div>
@@ -121,12 +142,21 @@ const { t } = useLocale()
 
 defineProps<{
   motionPaused: boolean
+  activeShape: 'icosahedron' | 'torusknot' | 'cube' | 'helix'
 }>()
 
 defineEmits<{
   (e: 'toggle-motion'): void
   (e: 'open-recruiter'): void
+  (e: 'set-shape', shape: 'icosahedron' | 'torusknot' | 'cube' | 'helix'): void
 }>()
+
+const shapes = [
+  { id: 'icosahedron' as const, label: 'Ico' },
+  { id: 'torusknot' as const, label: 'Knot' },
+  { id: 'cube' as const, label: 'Cube' },
+  { id: 'helix' as const, label: 'Helix' },
+]
 
 const heroCollapsed = ref(false)
 const jakartaTime = ref('')

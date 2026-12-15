@@ -4,7 +4,7 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useSmoothScroll } from '~/composables/useSmoothScroll'
 import { useScrollReveal } from '~/composables/useScrollReveal'
 import { useTilt3D } from '~/composables/useTilt3D'
-import GlobalScene3D from '~/components/GlobalScene3D.vue'
+import GlobalScene3D, { type Shape3D } from '~/components/GlobalScene3D.vue'
 import CommandPalette from '~/components/CommandPalette.vue'
 import InteractiveTerminal from '~/components/InteractiveTerminal.vue'
 import RecruiterModal from '~/components/RecruiterModal.vue'
@@ -13,6 +13,7 @@ import Footer from '~/components/Footer.vue'
 import Hero from '~/components/sections/Hero.vue'
 import Projects from '~/components/sections/Projects.vue'
 import GitHubActivity from '~/components/sections/GitHubActivity.vue'
+import EngineeringNotes from '~/components/sections/EngineeringNotes.vue'
 import About from '~/components/sections/About.vue'
 import TechStack from '~/components/sections/TechStack.vue'
 import Experience from '~/components/sections/Experience.vue'
@@ -24,6 +25,7 @@ const motionPaused = ref(false)
 const paletteOpen = ref(false)
 const terminalOpen = ref(false)
 const recruiterOpen = ref(false)
+const activeShape = ref<Shape3D>('icosahedron')
 
 const onShortcut = (e: KeyboardEvent) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -54,7 +56,11 @@ useTilt3D()
 <template>
   <div class="min-h-screen bg-bg text-text flex flex-col relative">
     <!-- Persistent scroll-reactive 3D Three.js background across all sections -->
-    <GlobalScene3D :scroll-progress="scrollProgress" :paused="motionPaused" />
+    <GlobalScene3D
+      :scroll-progress="scrollProgress"
+      :paused="motionPaused"
+      :shape="activeShape"
+    />
 
     <a
       href="#main-content"
@@ -85,6 +91,7 @@ useTilt3D()
     <InteractiveTerminal
       :open="terminalOpen"
       @close="terminalOpen = false"
+      @set-shape="(s) => (activeShape = s)"
     />
 
     <RecruiterModal
@@ -99,11 +106,14 @@ useTilt3D()
       <main id="main-content" class="flex-1">
         <Hero
           :motion-paused="motionPaused"
+          :active-shape="activeShape"
           @toggle-motion="motionPaused = !motionPaused"
           @open-recruiter="recruiterOpen = true"
+          @set-shape="(s) => (activeShape = s)"
         />
         <Projects />
         <GitHubActivity />
+        <EngineeringNotes />
         <About />
         <TechStack />
         <Experience />

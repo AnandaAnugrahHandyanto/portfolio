@@ -10,9 +10,12 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import * as THREE from 'three'
 
+export type Shape3D = 'icosahedron' | 'torusknot' | 'cube' | 'helix'
+
 const props = defineProps<{
   scrollProgress: number
   paused: boolean
+  shape: Shape3D
 }>()
 
 const container = ref<HTMLElement | null>(null)
@@ -40,38 +43,109 @@ function renderOnce() {
   renderer.render(scene, camera)
 }
 
+function buildHeroGeometry(shape: Shape3D) {
+  if (!heroGroup) return
+
+  // Dispose previous meshes cleanly
+  while (heroGroup.children.length > 0) {
+    const child = heroGroup.children[0]
+    heroGroup.remove(child)
+    if (child instanceof THREE.Mesh) {
+      child.geometry.dispose()
+      if (Array.isArray(child.material)) {
+        child.material.forEach((m) => m.dispose())
+      } else {
+        child.material.dispose()
+      }
+    }
+  }
+
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: 0xf97316,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.3,
+  })
+  const innerMat = new THREE.MeshBasicMaterial({
+    color: 0xfb923c,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.44,
+  })
+
+  if (shape === 'torusknot') {
+    heroGroup.add(new THREE.Mesh(new THREE.TorusKnotGeometry(2.4, 0.55, 96, 16), wireMat))
+    heroGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.1, 0), innerMat))
+  } else if (shape === 'cube') {
+    const outer = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.8, 3.8, 3, 3, 3), wireMat)
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.0, 2.0, 2, 2, 2), innerMat)
+    inner.rotation.set(Math.PI / 4, Math.PI / 4, 0)
+    heroGroup.add(outer, inner)
+  } else if (shape === 'helix') {
+    const helixGroup = new THREE.Group()
+    for (let i = 0; i < 24; i++) {
+      const t = (i / 24) * Math.PI * 4
+      const y = (i - 12) * 0.32
+      const r = 2.0
+      const nodeA = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), wireMat)
+      nodeA.position.set(Math.cos(t) * r, y, Math.sin(t) * r)
+      const nodeB = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), innerMat)
+      nodeB.position.set(Math.cos(t + Math.PI) * r, y, Math.sin(t + Math.PI) * r)
+      helixGroup.add(nodeA, nodeB)
+    }
+    heroGroup.add(helixGroup)
+  } else {
+    // Default: icosahedron + octahedron
+    heroGroup.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.1, 1), wireMat))
+    heroGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.6, 0), innerMat))
+  }
+
+  // Dual orbital rings
+  const ring1 = new THREE.Mesh(
+    new THREE.TorusGeometry(4.5, 0.035, 16, 90),
+    new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.36 }),
+  )
+  ring1.rotation.x = Math.PI / 3
+  heroGroup.add(ring1)
+
+  const ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(5.3, 0.02, 12, 90),
+    new THREE.MeshBasicMaterial({ color: 0xfdba74, transparent: true, opacity: 0.22 }),
+  )
+  ring2.rotation.y = Math.PI / 4
+  ring2.rotation.x = -Math.PI / 5
+  heroGroup.add(ring2)
+
+  renderOnce()
+}
+
 function startLoop() {
   if (rafId !== null) return
   const tick = () => {
     if (!renderer || !scene || !camera || !heroGroup || !midGroup || !lowerGroup || !particles) return
 
-    // Smoothly interpolate scroll progress for fluid 3D camera travel
     smoothProgress += (props.scrollProgress - smoothProgress) * 0.08
 
-    // Camera travels vertically through the 3D layers as user scrolls
     camera.position.y = -smoothProgress * 22
     camera.position.x += (mouseX * 2.2 - camera.position.x) * 0.04
     camera.position.z = 14 + Math.sin(smoothProgress * Math.PI * 2) * 1.8
     camera.lookAt(mouseX * 0.8, camera.position.y - 0.5, 0)
 
-    // Layer 1 (Overview / Hero): Icosahedron + Dual Rings
     heroGroup.rotation.y += 0.0045
     heroGroup.rotation.x += 0.002 + mouseY * 0.002
-    const ringA = heroGroup.children[2]
-    const ringB = heroGroup.children[3]
-    if (ringA) ringA.rotation.z -= 0.004
-    if (ringB) ringB.rotation.y += 0.005
+    const len = heroGroup.children.length
+    if (len >= 2) {
+      heroGroup.children[len - 2].rotation.z -= 0.004
+      heroGroup.children[len - 1].rotation.y += 0.005
+    }
 
-    // Layer 2 (Projects / Approach / Stack): TorusKnot + Satellites
     midGroup.rotation.y -= 0.0035
     midGroup.rotation.x += 0.0025
     midGroup.rotation.z = smoothProgress * Math.PI
 
-    // Layer 3 (Experience / Credentials / Contact): Architectural Gyroscope Rings
     lowerGroup.rotation.y += 0.004
     lowerGroup.rotation.z -= 0.003
 
-    // Global 3D Orange Particle Field
     particles.rotation.y -= 0.0007
     particles.rotation.x = mouseY * 0.12
 
@@ -98,6 +172,13 @@ watch(
   },
 )
 
+watch(
+  () => props.shape,
+  (nextShape) => {
+    buildHeroGeometry(nextShape)
+  },
+)
+
 function handleResize() {
   if (!renderer || !camera) return
   camera.aspect = window.innerWidth / window.innerHeight
@@ -118,91 +199,49 @@ onMounted(() => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   container.value.appendChild(renderer.domElement)
 
-  // --- Layer 1: Hero Sculpture (y = 0) ---
   heroGroup = new THREE.Group()
   heroGroup.position.set(3.2, 0.3, -1)
-
-  const icoMesh = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(3.1, 1),
-    new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true, transparent: true, opacity: 0.28 }),
-  )
-  heroGroup.add(icoMesh)
-
-  const innerOcta = new THREE.Mesh(
-    new THREE.OctahedronGeometry(1.6, 0),
-    new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: true, transparent: true, opacity: 0.42 }),
-  )
-  heroGroup.add(innerOcta)
-
-  const ring1 = new THREE.Mesh(
-    new THREE.TorusGeometry(4.5, 0.035, 16, 90),
-    new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.36 }),
-  )
-  ring1.rotation.x = Math.PI / 3
-  heroGroup.add(ring1)
-
-  const ring2 = new THREE.Mesh(
-    new THREE.TorusGeometry(5.3, 0.02, 12, 90),
-    new THREE.MeshBasicMaterial({ color: 0xfdba74, transparent: true, opacity: 0.22 }),
-  )
-  ring2.rotation.y = Math.PI / 4
-  ring2.rotation.x = -Math.PI / 5
-  heroGroup.add(ring2)
-
   scene.add(heroGroup)
+  buildHeroGeometry(props.shape)
 
-  // --- Layer 2: Mid-Page TorusKnot & Orbiting Satellites (y = -11) ---
   midGroup = new THREE.Group()
   midGroup.position.set(-4.2, -11, -2.5)
-
-  const knotMesh = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(2.3, 0.55, 84, 14),
-    new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true, transparent: true, opacity: 0.2 }),
+  midGroup.add(
+    new THREE.Mesh(
+      new THREE.TorusKnotGeometry(2.3, 0.55, 84, 14),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true, transparent: true, opacity: 0.2 }),
+    ),
   )
-  midGroup.add(knotMesh)
-
   const satA = new THREE.Mesh(
     new THREE.DodecahedronGeometry(0.75, 0),
     new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: true, transparent: true, opacity: 0.38 }),
   )
   satA.position.set(5.2, 1.5, 1.5)
   midGroup.add(satA)
-
-  const satB = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.65, 0),
-    new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true, transparent: true, opacity: 0.34 }),
-  )
-  satB.position.set(-3.6, -2.2, 1)
-  midGroup.add(satB)
-
   scene.add(midGroup)
 
-  // --- Layer 3: Lower-Page Architectural Gyroscope (y = -21.5) ---
   lowerGroup = new THREE.Group()
   lowerGroup.position.set(4.0, -21.5, -2)
-
-  const gyroOuter = new THREE.Mesh(
-    new THREE.TorusGeometry(3.8, 0.03, 16, 80),
-    new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.32 }),
+  lowerGroup.add(
+    new THREE.Mesh(
+      new THREE.TorusGeometry(3.8, 0.03, 16, 80),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.32 }),
+    ),
   )
-  lowerGroup.add(gyroOuter)
-
   const gyroInner = new THREE.Mesh(
     new THREE.TorusGeometry(2.6, 0.025, 16, 72),
     new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.28 }),
   )
   gyroInner.rotation.x = Math.PI / 2.4
   lowerGroup.add(gyroInner)
-
-  const gyroCore = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.35, 0),
-    new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true, transparent: true, opacity: 0.35 }),
+  lowerGroup.add(
+    new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.35, 0),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true, transparent: true, opacity: 0.35 }),
+    ),
   )
-  lowerGroup.add(gyroCore)
-
   scene.add(lowerGroup)
 
-  // --- Full-Depth 3D Orange Particle Field ---
   const count = 260
   const positions = new Float32Array(count * 3)
   for (let i = 0; i < count; i++) {
