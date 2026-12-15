@@ -64,13 +64,13 @@
       </div>
 
       <!-- Filtered Tech Groups -->
-      <div class="space-y-10">
-        <div
-          v-for="category in visibleCategories"
-          :key="category.title"
-          class="grid lg:grid-cols-12 gap-6 items-start"
-          data-reveal
-        >
+      <Transition name="filter-stage" mode="out-in">
+        <div :key="activeTab" class="space-y-10">
+          <div
+            v-for="category in visibleCategories"
+            :key="category.title"
+            class="grid lg:grid-cols-12 gap-6 items-start"
+          >
           <div class="lg:col-span-3">
             <h3 class="font-display font-semibold text-lg text-text">
               {{ category.title }}
@@ -98,8 +98,9 @@
               </span>
             </div>
           </div>
+          </div>
         </div>
-      </div>
+      </Transition>
     </div>
   </section>
 </template>
@@ -140,7 +141,7 @@ const categories = [
     items: [
       { name: 'Laravel', icon: 'laravel', color: '#FF2D20' },
       { name: 'Node.js', icon: 'nodedotjs', color: '#339933' },
-      { name: 'REST API', icon: 'rest', color: '#3b82f6' },
+      { name: 'REST API', icon: 'openapiinitiative', color: '#6BA539' },
       { name: 'GraphQL', icon: 'graphql', color: '#E10098' },
     ],
   },

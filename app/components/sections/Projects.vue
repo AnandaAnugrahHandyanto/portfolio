@@ -31,14 +31,20 @@
             role="tab"
             :aria-selected="activeCategory === cat"
             @click="activeCategory = cat"
-            class="px-4 py-2 min-h-[44px] rounded-md text-sm font-medium border transition-all duration-200"
+            class="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium border transition-all duration-200 active:scale-95"
             :class="
               activeCategory === cat
-                ? 'bg-text text-bg border-text'
-                : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-border-strong'
+                ? 'bg-accent-solid text-accent-fg border-accent-solid shadow-sm'
+                : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-accent/50'
             "
           >
-            {{ cat }}
+            <span>{{ cat }}</span>
+            <span
+              class="font-mono-meta text-[11px] px-1.5 py-0.5 rounded-md"
+              :class="activeCategory === cat ? 'bg-black/20 text-white' : 'bg-bg-subtle text-text-muted'"
+            >
+              {{ getCategoryCount(cat) }}
+            </span>
           </button>
         </div>
       </div>
@@ -63,14 +69,14 @@
         </button>
       </div>
 
-      <template v-else>
-        <!-- Flagship Featured Project (Soft Glass macOS Window) -->
-        <article
-          v-if="featuredProject"
-          class="group glass-window tilt-3d rounded-2xl overflow-hidden mb-10 lg:mb-14 hover:border-border-strong transition-colors duration-300"
-          data-tilt-max="4"
-          data-reveal
-        >
+      <Transition name="filter-stage" mode="out-in">
+        <div v-if="filteredProjects.length > 0" :key="activeCategory">
+          <!-- Flagship Featured Project (Soft Glass macOS Window) -->
+          <article
+            v-if="featuredProject"
+            class="group glass-window tilt-3d rounded-2xl overflow-hidden mb-10 lg:mb-14 hover:border-border-strong transition-colors duration-300"
+            data-tilt-max="4"
+          >
           <MacWindowBar
             :title="`${featuredProject.name.toLowerCase().replace(/\s+/g, '-')}.app`"
             badge="FEATURED CASE"
@@ -139,18 +145,16 @@
             </div>
           </div>
           </div>
-        </article>
+          </article>
 
-        <!-- Remaining Projects: Asymmetric 2-column magazine grid -->
-        <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
-          <article
-            v-for="(project, idx) in remainingProjects"
-            :key="project.name"
-            class="group flex flex-col glass-window tilt-3d rounded-2xl overflow-hidden hover:border-border-strong transition-all duration-300"
-            data-tilt-max="6"
-            data-reveal
-            :style="{ '--reveal-delay': `${(idx % 2) * 90}ms` }"
-          >
+          <!-- Remaining Projects: Asymmetric 2-column magazine grid -->
+          <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
+            <article
+              v-for="(project, idx) in remainingProjects"
+              :key="project.name"
+              class="group flex flex-col glass-window tilt-3d rounded-2xl overflow-hidden hover:border-border-strong transition-all duration-300"
+              data-tilt-max="6"
+            >
             <button
               type="button"
               @click="selectedProject = project"
@@ -205,9 +209,10 @@
                 </a>
               </div>
             </div>
-          </article>
+            </article>
+          </div>
         </div>
-      </template>
+      </Transition>
     </div>
 
     <!-- Accessible Project Screenshot Lightbox Modal (R-26, R-32) -->
@@ -338,6 +343,9 @@ const projects = [
 
 type ProjectItem = (typeof projects)[number]
 const selectedProject = ref<ProjectItem | null>(null)
+
+const getCategoryCount = (cat: Category) =>
+  cat === 'All' ? projects.length : projects.filter((p) => p.category === cat).length
 
 const filteredProjects = computed(() =>
   activeCategory.value === 'All'

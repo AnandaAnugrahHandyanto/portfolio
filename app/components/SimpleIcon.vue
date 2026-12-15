@@ -1,57 +1,36 @@
 <template>
-  <svg
-    v-if="!iconComponent"
-    :width="width"
-    :height="height"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    :style="style"
-    v-bind="$attrs"
-  >
-    <rect x="2" y="2" width="20" height="20" rx="4" />
-    <path d="M12 8v8M8 12h8" />
-  </svg>
-  <component
-    v-else
-    :is="iconComponent"
-    :width="width"
-    :height="height"
-    :style="style"
-    v-bind="$attrs"
+  <img
+    v-if="!failed"
+    :src="iconUrl"
+    :alt="`${slug} logo`"
+    width="20"
+    height="20"
+    loading="lazy"
+    class="w-5 h-5 object-contain shrink-0"
+    @error="failed = true"
   />
+  <span
+    v-else
+    class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-mono-meta font-bold bg-accent-muted text-accent shrink-0"
+    aria-hidden="true"
+  >
+    {{ slug.slice(0, 2).toUpperCase() }}
+  </span>
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 
 const props = defineProps<{
-  icon: string
-  width?: number | string
-  height?: number | string
-  style?: Record<string, string>
+  name: string
+  color?: string
 }>()
 
-const iconComponent = shallowRef<any>(null)
+const failed = ref(false)
 
-onMounted(async () => {
-  try {
-    // Normalize icon name for simple-icons
-    const normalized = props.icon
-      .toLowerCase()
-      .replace(/\./g, '')
-      .replace(/\+/g, 'plus')
-      .replace(/@/g, '')
-      .replace(/#/g, 'sharp')
+const slug = computed(() => props.name.toLowerCase().trim())
 
-    const module = await import(`simple-icons/${normalized}`)
-    iconComponent.value = module.default
-  } catch {
-    // Keep fallback SVG
-    iconComponent.value = null
-  }
-})
+const hex = computed(() => (props.color || '#f97316').replace('#', ''))
+
+const iconUrl = computed(() => `https://cdn.simpleicons.org/${slug.value}/${hex.value}`)
 </script>
