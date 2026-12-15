@@ -38,7 +38,7 @@
           class="px-4 py-2 min-h-[44px] rounded-md text-sm font-medium border transition-colors duration-200"
           :class="
             activeTab === 'All'
-              ? 'bg-accent text-accent-fg border-accent'
+              ? 'bg-accent-solid text-accent-fg border-accent-solid'
               : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-border-strong'
           "
         >
@@ -55,7 +55,7 @@
           class="px-4 py-2 min-h-[44px] rounded-md text-sm font-medium border transition-colors duration-200"
           :class="
             activeTab === cat.title
-              ? 'bg-accent text-accent-fg border-accent'
+              ? 'bg-accent-solid text-accent-fg border-accent-solid'
               : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-border-strong'
           "
         >
@@ -84,7 +84,8 @@
             <div
               v-for="item in category.items"
               :key="item.name"
-              class="group flex items-center gap-3 px-4 py-3.5 rounded-md border border-border bg-bg-elevated hover:border-border-strong hover:-translate-y-0.5 transition-all duration-200"
+              class="group flex items-center gap-3 px-4 py-3.5 rounded-xl glass-window tilt-3d"
+              data-tilt-max="8"
             >
               <SimpleIcon
                 :name="item.icon"

@@ -1,25 +1,24 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 
 const sections = [
-  { id: 'home', label: 'Home', path: '/#home' },
-  { id: 'about', label: 'About', path: '/#about' },
-  { id: 'projects', label: 'Projects', path: '/#projects' },
-  { id: 'tech-stack', label: 'Tech Stack', path: '/#tech-stack' },
-  { id: 'experience', label: 'Experience', path: '/#experience' },
-  { id: 'certificates', label: 'Certificates', path: '/#certificates' },
-  { id: 'contact', label: 'Contact', path: '/#contact' },
+  { id: 'home', num: '00', label: 'Overview', path: '/#home' },
+  { id: 'projects', num: '01', label: 'Projects', path: '/#projects' },
+  { id: 'about', num: '02', label: 'Approach', path: '/#about' },
+  { id: 'tech-stack', num: '03', label: 'Stack', path: '/#tech-stack' },
+  { id: 'experience', num: '04', label: 'Experience', path: '/#experience' },
+  { id: 'certificates', num: '05', label: 'Credentials', path: '/#certificates' },
+  { id: 'contact', num: '06', label: 'Contact', path: '/#contact' },
 ] as const
 
-type SectionID = typeof sections[number]['id']
+export type SectionID = (typeof sections)[number]['id']
 
-// Module-level shared state
 const activeSection = ref<SectionID>('home')
 const isScrolling = ref(false)
-let observer: IntersectionObserver | null = null
+let scrollTimer: ReturnType<typeof setTimeout> | null = null
 
 function getCurrentSection(): SectionID {
   if (!import.meta.client) return 'home'
-  
+
   const scrollY = window.scrollY + window.innerHeight * 0.35
 
   for (const item of [...sections].reverse()) {
@@ -29,32 +28,6 @@ function getCurrentSection(): SectionID {
     }
   }
   return 'home'
-}
-
-function setupObserver() {
-  if (!import.meta.client) return
-  if (observer) return
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      if (isScrolling.value) return
-
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          activeSection.value = entry.target.id as SectionID
-        }
-      }
-    },
-    {
-      rootMargin: '-35% 0px -60% 0px',
-      threshold: [0, 0.1, 0.5, 1],
-    }
-  )
-
-  sections.forEach((item) => {
-    const el = document.getElementById(item.id)
-    if (el) observer!.observe(el)
-  })
 }
 
 export function scrollToSection(id: string) {
@@ -67,27 +40,34 @@ export function scrollToSection(id: string) {
   activeSection.value = id as SectionID
 
   target.scrollIntoView({ behavior: 'smooth' })
-  window.history.pushState(null, '', `#${id}`)
+  window.history.replaceState(null, '', `#${id}`)
 
-  setTimeout(() => {
+  if (scrollTimer) clearTimeout(scrollTimer)
+  scrollTimer = setTimeout(() => {
     isScrolling.value = false
-  }, 800)
+  }, 700)
 }
 
 export function useNavigation() {
+  const onScroll = () => {
+    if (!isScrolling.value) {
+      activeSection.value = getCurrentSection()
+    }
+  }
+
   onMounted(() => {
     if (!import.meta.client) return
     activeSection.value = getCurrentSection()
-    setupObserver()
-    window.addEventListener('scroll', () => {
-      if (!isScrolling.value) activeSection.value = getCurrentSection()
-    }, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
   })
 
   onUnmounted(() => {
-    if (observer) {
-      observer.disconnect()
-      observer = null
+    if (import.meta.client) {
+      window.removeEventListener('scroll', onScroll)
+    }
+    if (scrollTimer) {
+      clearTimeout(scrollTimer)
+      scrollTimer = null
     }
   })
 

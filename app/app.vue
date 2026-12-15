@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNavigation } from '~/composables/useNavigation'
 import { useSmoothScroll } from '~/composables/useSmoothScroll'
 import { useScrollReveal } from '~/composables/useScrollReveal'
-import Header from '~/components/Header.vue'
+import { useTilt3D } from '~/composables/useTilt3D'
+import Sidebar from '~/components/Sidebar.vue'
 import Footer from '~/components/Footer.vue'
 import Hero from '~/components/sections/Hero.vue'
 import Projects from '~/components/sections/Projects.vue'
@@ -12,32 +14,45 @@ import Experience from '~/components/sections/Experience.vue'
 import Certificates from '~/components/sections/Certificates.vue'
 import Contact from '~/components/sections/Contact.vue'
 
+const sidebarCollapsed = ref(false)
+
 const { activeSection } = useNavigation()
 const { scrollProgress } = useSmoothScroll()
 useScrollReveal()
+useTilt3D()
 </script>
 
 <template>
   <div class="min-h-screen bg-bg text-text flex flex-col">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-md focus:bg-accent focus:text-accent-fg focus:font-medium"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-accent-solid focus:text-accent-fg focus:font-medium"
     >
       Skip to main content
     </a>
 
-    <Header :active-section="activeSection" :scroll-progress="scrollProgress" />
+    <Sidebar
+      :active-section="activeSection"
+      :scroll-progress="scrollProgress"
+      :collapsed="sidebarCollapsed"
+      @toggle-collapse="sidebarCollapsed = !sidebarCollapsed"
+    />
 
-    <main id="main-content" class="flex-1 pt-16 lg:pt-18">
-      <Hero />
-      <Projects />
-      <About />
-      <TechStack />
-      <Experience />
-      <Certificates />
-      <Contact />
-    </main>
+    <div
+      class="flex-1 flex flex-col pt-16 lg:pt-0 transition-[padding-left] duration-300 ease-out"
+      :class="sidebarCollapsed ? 'lg:pl-[92px]' : 'lg:pl-[264px]'"
+    >
+      <main id="main-content" class="flex-1">
+        <Hero />
+        <Projects />
+        <About />
+        <TechStack />
+        <Experience />
+        <Certificates />
+        <Contact />
+      </main>
 
-    <Footer />
+      <Footer />
+    </div>
   </div>
 </template>

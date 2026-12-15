@@ -57,7 +57,7 @@
         <button
           type="button"
           @click="activeCategory = 'All'"
-          class="px-5 py-2.5 min-h-[44px] rounded-md bg-accent text-accent-fg text-sm font-semibold hover:bg-accent-hover transition-colors"
+          class="px-5 py-2.5 min-h-[44px] rounded-md bg-accent-solid text-accent-fg text-sm font-semibold hover:bg-accent-hover transition-colors"
         >
           Show All Projects
         </button>
@@ -67,7 +67,8 @@
         <!-- Flagship Featured Project (Soft Glass macOS Window) -->
         <article
           v-if="featuredProject"
-          class="group glass-window rounded-2xl overflow-hidden mb-10 lg:mb-14 hover:border-border-strong transition-colors duration-300"
+          class="group glass-window tilt-3d rounded-2xl overflow-hidden mb-10 lg:mb-14 hover:border-border-strong transition-colors duration-300"
+          data-tilt-max="4"
           data-reveal
         >
           <MacWindowBar
@@ -121,7 +122,7 @@
                 class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md text-sm font-medium transition-colors duration-200"
                 :class="
                   link.label === 'Live Demo'
-                    ? 'bg-accent text-accent-fg hover:bg-accent-hover'
+                    ? 'bg-accent-solid text-accent-fg hover:bg-accent-hover'
                     : 'border border-border-strong bg-bg text-text hover:border-text'
                 "
               >
@@ -145,7 +146,8 @@
           <article
             v-for="(project, idx) in remainingProjects"
             :key="project.name"
-            class="group flex flex-col glass-window rounded-2xl overflow-hidden hover:border-border-strong transition-all duration-300"
+            class="group flex flex-col glass-window tilt-3d rounded-2xl overflow-hidden hover:border-border-strong transition-all duration-300"
+            data-tilt-max="6"
             data-reveal
             :style="{ '--reveal-delay': `${(idx % 2) * 90}ms` }"
           >

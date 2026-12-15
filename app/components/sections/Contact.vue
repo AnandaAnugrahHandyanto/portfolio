@@ -79,7 +79,7 @@
 
         <!-- Right: Functional Quick-Message Form in Soft Glass macOS Window -->
         <div class="lg:col-span-6" data-reveal style="--reveal-delay: 100ms">
-          <div class="glass-window rounded-2xl overflow-hidden">
+          <div class="glass-window tilt-3d rounded-2xl overflow-hidden" data-tilt-max="4">
             <MacWindowBar title="new-message.draft" badge="MAILTO" />
             <form
               @submit.prevent="handleSubmit"
@@ -145,7 +145,7 @@
 
             <button
               type="submit"
-              class="w-full px-6 py-3.5 min-h-[44px] rounded-xl bg-accent text-accent-fg font-semibold text-sm sm:text-base hover:bg-accent-hover active:scale-[0.99] transition-all"
+              class="w-full px-6 py-3.5 min-h-[44px] rounded-xl bg-accent-solid text-accent-fg font-semibold text-sm sm:text-base hover:bg-accent-hover active:scale-[0.99] transition-all"
             >
               Open Email Draft
             </button>

@@ -68,7 +68,7 @@
         <button
           type="button"
           @click="resetFilters"
-          class="px-5 py-2.5 min-h-[44px] rounded-md bg-accent text-accent-fg text-sm font-semibold hover:bg-accent-hover transition-colors"
+          class="px-5 py-2.5 min-h-[44px] rounded-md bg-accent-solid text-accent-fg text-sm font-semibold hover:bg-accent-hover transition-colors"
         >
           Reset Filters
         </button>
@@ -79,7 +79,8 @@
         <article
           v-for="cert in visibleCertificates"
           :key="cert.id"
-          class="group flex flex-col glass-window rounded-2xl overflow-hidden hover:border-border-strong transition-all duration-200"
+          class="group flex flex-col glass-window tilt-3d rounded-2xl overflow-hidden hover:border-border-strong transition-all duration-200"
+          data-tilt-max="6"
         >
           <button
             type="button"
