@@ -1,22 +1,36 @@
 <template>
-  <footer class="border-t border-border bg-bg-elevated/50">
-    <div class="container-custom py-12 lg:py-16">
-      <div class="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-8">
-        <div class="text-center lg:text-left">
-          <p class="font-sans font-medium text-lg text-text">
-            Ananda Anugrah Handyanto
-          </p>
-          <p class="text-text-muted text-sm mt-1">
-            Software Engineer
-          </p>
-        </div>
-        <p class="text-text-muted text-sm text-center lg:text-right">
-          Built with Nuxt 4, TypeScript & Tailwind CSS v4
-        </p>
+  <footer class="border-t border-border bg-bg py-10">
+    <div class="container-editorial flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-text-muted">
+        <span class="font-display font-bold text-text">Ananda Anugrah Handyanto</span>
+        <span class="hidden sm:inline text-border-strong" aria-hidden="true">/</span>
+        <span>Software Engineer</span>
+      </div>
+
+      <div class="flex items-center gap-6 text-sm text-text-muted">
+        <a
+          href="https://github.com/AnandaAnugrahHandyanto"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-text transition-colors py-2"
+        >
+          GitHub
+        </a>
+        <a
+          href="https://www.linkedin.com/in/nandofingerstyle"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-text transition-colors py-2"
+        >
+          LinkedIn
+        </a>
+        <a
+          href="#home"
+          class="font-mono-meta text-xs text-text hover:text-accent transition-colors py-2"
+        >
+          Back to Top
+        </a>
       </div>
     </div>
   </footer>
 </template>
-
-<script setup lang="ts">
-</script>

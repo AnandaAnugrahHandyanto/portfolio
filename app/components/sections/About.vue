@@ -1,59 +1,62 @@
 <template>
   <section
     id="about"
-    class="py-20 lg:py-32 border-t border-border"
+    class="py-20 sm:py-28 lg:py-36 border-b border-border bg-bg-elevated/40"
     aria-labelledby="about-title"
   >
-    <div class="container-custom">
-      <header class="max-w-3xl mx-auto text-center mb-16 lg:mb-20">
-        <h2
-          id="about-title"
-          class="font-sans font-light text-3xl lg:text-4xl xl:text-5xl leading-tight tracking-tight text-text animate-slide-up"
-        >
-          How I Work
-        </h2>
-        <p class="mt-4 text-lg lg:text-xl text-text-muted animate-slide-up animate-delay-100">
-          My engineering approach to building reliable, scalable systems
-        </p>
-      </header>
+    <div class="container-editorial">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <!-- Sticky left editorial column -->
+        <div class="lg:col-span-5 lg:sticky lg:top-28" data-reveal>
+          <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
+            02 / Engineering Approach
+          </p>
+          <h2
+            id="about-title"
+            class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text leading-[1.08]"
+          >
+            How I Work
+          </h2>
+          <p class="mt-5 text-base sm:text-lg text-text-muted leading-relaxed">
+            My engineering approach to building reliable, scalable systems that remain understandable months after release.
+          </p>
 
-      <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 max-w-5xl mx-auto">
-        <ArticleCard
-          v-for="item in principles"
-          :key="item.title"
-          :title="item.title"
-          :description="item.description"
-          :icon="item.icon"
-        />
-      </div>
+          <div class="mt-10 pt-8 border-t border-border">
+            <h3 class="font-display font-semibold text-sm uppercase tracking-wider text-text mb-5">
+              Core Philosophy
+            </h3>
+            <ul class="space-y-3.5 text-sm text-text-muted leading-relaxed">
+              <li v-for="rule in philosophy" :key="rule.lead" class="flex items-start gap-3">
+                <span class="font-mono-meta text-xs text-accent mt-0.5" aria-hidden="true">/</span>
+                <span>
+                  <strong class="text-text font-medium">{{ rule.lead }}:</strong> {{ rule.detail }}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
 
-      <div class="mt-16 lg:mt-24 max-w-3xl mx-auto">
-        <div class="bg-bg-elevated/50 border border-border rounded-2xl p-8 lg:p-10 animate-slide-up animate-delay-200">
-          <h3 class="font-sans font-medium text-xl lg:text-2xl text-text mb-6">
-            Engineering Philosophy
-          </h3>
-          <ul class="space-y-4 text-text-muted leading-relaxed">
-            <li class="flex items-start gap-3">
-              <Check class="w-5 h-5 text-accent flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <span>Correctness over speed — never sacrifice reliability for velocity</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <Check class="w-5 h-5 text-accent flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <span>Simplicity as a feature — complex systems fail in complex ways</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <Check class="w-5 h-5 text-accent flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <span>Maintainability built-in — code is read more than written</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <Check class="w-5 h-5 text-accent flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <span>Validate assumptions early — measure twice, cut once</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <Check class="w-5 h-5 text-accent flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <span>Explain tradeoffs — every decision has a cost</span>
-            </li>
-          </ul>
+        <!-- Right column: Numbered architectural manifesto rows -->
+        <div class="lg:col-span-7 divide-y divide-border border-t border-b border-border">
+          <article
+            v-for="(item, index) in principles"
+            :key="item.title"
+            class="group py-7 sm:py-9 flex flex-col sm:flex-row gap-4 sm:gap-8 items-start transition-colors duration-200"
+            data-reveal
+            :style="{ '--reveal-delay': `${index * 60}ms` }"
+          >
+            <span class="font-mono-meta text-xs sm:text-sm text-text-muted group-hover:text-accent transition-colors shrink-0 pt-1">
+              0{{ index + 1 }}
+            </span>
+            <div class="space-y-2.5 group-hover:translate-x-1 transition-transform duration-300 ease-out">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-text tracking-tight">
+                {{ item.title }}
+              </h3>
+              <p class="text-sm sm:text-base text-text-muted leading-relaxed">
+                {{ item.description }}
+              </p>
+            </div>
+          </article>
         </div>
       </div>
     </div>
@@ -61,39 +64,44 @@
 </template>
 
 <script setup lang="ts">
-import { Check } from 'lucide-vue-next'
-import ArticleCard from '~/components/ArticleCard.vue'
+const philosophy = [
+  { lead: 'Correctness over speed', detail: 'never sacrifice reliability for velocity.' },
+  { lead: 'Simplicity as a feature', detail: 'complex systems fail in complex ways.' },
+  { lead: 'Maintainability built-in', detail: 'code is read far more often than it is written.' },
+  { lead: 'Validate assumptions early', detail: 'measure twice, cut once.' },
+  { lead: 'Explain tradeoffs', detail: 'every architectural decision carries a cost.' },
+] as const
 
 const principles = [
   {
     title: 'Understand First',
-    description: 'Before writing code, I map the problem space: constraints, edge cases, failure modes. A clear problem definition prevents solving the wrong thing.',
-    icon: Check,
+    description:
+      'Before writing code, I map the problem space: constraints, edge cases, and failure modes. A clear problem definition prevents solving the wrong thing.',
   },
   {
     title: 'Root Cause Analysis',
-    description: 'Symptoms are not causes. I trace issues to their origin — whether it\'s a race condition, schema mismatch, or architectural debt — then fix at the source.',
-    icon: Check,
+    description:
+      'Symptoms are not causes. I trace issues to their origin, whether a race condition, schema mismatch, or architectural debt, then fix them at the source.',
   },
   {
     title: 'Validate Assumptions',
-    description: 'Every decision starts with a hypothesis. I prototype, benchmark, and load-test before committing. Data beats intuition.',
-    icon: Check,
+    description:
+      'Every decision starts with a hypothesis. I prototype, benchmark, and load-test before committing. Data beats intuition.',
   },
   {
     title: 'Explain Tradeoffs',
-    description: 'No free lunch in engineering. I document why X over Y: complexity budget, team familiarity, operational burden, scaling ceiling.',
-    icon: Check,
+    description:
+      'No free lunch in engineering. I document why X over Y: complexity budget, team familiarity, operational burden, and scaling ceiling.',
   },
   {
     title: 'Avoid Unnecessary Complexity',
-    description: 'The best code is the code never written. Stdlib first, native platform features, existing deps. New abstraction only when it pays for itself.',
-    icon: Check,
+    description:
+      'The best code is the code never written. Standard library first, native platform features, existing dependencies. New abstraction only when it pays for itself.',
   },
   {
     title: 'Choose Boring Technology',
-    description: 'Proven tools with known failure modes. Laravel, Vue, PostgreSQL, Linux — battle-tested stacks that let me focus on product, not infrastructure.',
-    icon: Check,
+    description:
+      'Proven tools with known failure modes. Laravel, Vue, PostgreSQL, and Linux are battle-tested stacks that let me focus on product rather than infrastructure.',
   },
 ] as const
 </script>

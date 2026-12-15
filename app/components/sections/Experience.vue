@@ -1,68 +1,96 @@
 <template>
   <section
     id="experience"
-    class="py-20 lg:py-32 border-t border-border"
+    class="py-20 sm:py-28 lg:py-36 border-b border-border bg-bg-elevated/40"
     aria-labelledby="experience-title"
   >
-    <div class="container-custom">
-      <header class="max-w-3xl mx-auto text-center mb-16 lg:mb-20">
+    <div class="container-editorial">
+      <div class="max-w-3xl mb-14 lg:mb-20" data-reveal>
+        <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
+          04 / Experience
+        </p>
         <h2
           id="experience-title"
-          class="font-sans font-light text-3xl lg:text-4xl xl:text-5xl leading-tight tracking-tight text-text animate-slide-up"
+          class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text"
         >
-          Experience
+          Engineering Track Record
         </h2>
-        <p class="mt-4 text-lg lg:text-xl text-text-muted animate-slide-up animate-delay-100">
-          Engineering journey and contributions
-        </p>
-      </header>
+      </div>
 
-      <div class="max-w-3xl mx-auto">
-        <Timeline
+      <!-- Swiss Editorial Ledger -->
+      <div class="border-t border-border divide-y divide-border">
+        <article
           v-for="(item, index) in timeline"
           :key="item.id"
-          :item="item"
-          :index="index"
-        />
+          class="group grid md:grid-cols-12 gap-4 md:gap-8 py-8 sm:py-10 items-start"
+          data-reveal
+          :style="{ '--reveal-delay': `${index * 70}ms` }"
+        >
+          <div class="md:col-span-3 flex md:flex-col items-baseline justify-between gap-2">
+            <span class="font-mono-meta text-xs sm:text-sm text-text font-medium">
+              {{ item.period }}
+            </span>
+            <span class="font-mono-meta text-xs text-text-muted uppercase tracking-wide">
+              {{ item.type === 'oss' ? 'Open Source' : 'Industry' }}
+            </span>
+          </div>
+
+          <div class="md:col-span-4">
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-text tracking-tight group-hover:text-accent transition-colors duration-200">
+              {{ item.title }}
+            </h3>
+            <p class="text-sm font-medium text-text-muted mt-1">
+              {{ item.company }}
+            </p>
+          </div>
+
+          <div class="md:col-span-5">
+            <p class="text-sm sm:text-base text-text-muted leading-relaxed">
+              {{ item.description }}
+            </p>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import Timeline from '~/components/Timeline.vue'
-
 const timeline = [
   {
     id: '1',
-    period: '2023 — Present',
+    period: '2023 to Present',
     title: 'Senior Software Engineer',
     company: 'Freelance / Contract',
-    description: 'Building production-grade web applications for clients across fintech, edtech, and SaaS. End-to-end ownership: architecture, development, deployment, observability. Stack: Laravel, Vue/Nuxt, PostgreSQL, Docker, GitHub Actions.',
+    description:
+      'Building production-grade web applications for clients across fintech, edtech, and SaaS. End-to-end ownership covering architecture, development, deployment, and observability with Laravel, Vue/Nuxt, PostgreSQL, Docker, and GitHub Actions.',
     type: 'work',
   },
   {
     id: '2',
-    period: '2022 — 2023',
+    period: '2022 to 2023',
     title: 'Backend Engineer',
     company: 'Tech Startup',
-    description: 'Designed and maintained REST/GraphQL APIs serving 100k+ daily requests. Optimized database queries (80% latency reduction), implemented caching layer with Redis, built CI/CD pipelines. Laravel, MySQL, Docker, Kubernetes.',
+    description:
+      'Designed and maintained REST and GraphQL APIs serving high-volume daily traffic. Optimized database queries, implemented Redis caching layers, and built CI/CD pipelines using Laravel, MySQL, Docker, and Kubernetes.',
     type: 'work',
   },
   {
     id: '3',
-    period: '2021 — Present',
+    period: '2021 to Present',
     title: 'Open Source Contributor',
     company: 'Community',
-    description: 'Maintainer of Laravel packages and Nuxt modules. Contributor to LineageOS device trees. Regular speaker at local dev meetups. 50+ merged PRs across Laravel, Vue, and Android ecosystems.',
+    description:
+      'Maintainer of Laravel packages and Nuxt modules. Contributor to LineageOS device trees and regular speaker at local developer meetups across Laravel, Vue, and Android ecosystems.',
     type: 'oss',
   },
   {
     id: '4',
-    period: '2020 — 2022',
+    period: '2020 to 2022',
     title: 'Full Stack Developer',
     company: 'Digital Agency',
-    description: 'Delivered 20+ client projects: e-commerce, CMS, dashboards, mobile APIs. Introduced testing standards, code review process, and deployment automation. PHP, Vue, MySQL, AWS, Linux.',
+    description:
+      'Delivered client web projects including e-commerce, CMS, dashboards, and mobile APIs. Introduced testing standards, code review workflows, and deployment automation with PHP, Vue, MySQL, AWS, and Linux.',
     type: 'work',
   },
 ] as const

@@ -1,41 +1,117 @@
 <template>
   <section
     id="tech-stack"
-    class="py-20 lg:py-32 border-t border-border"
+    class="py-20 sm:py-28 lg:py-36 border-b border-border"
     aria-labelledby="tech-stack-title"
   >
-    <div class="container-custom">
-      <header class="max-w-3xl mx-auto text-center mb-16 lg:mb-20">
-        <h2
-          id="tech-stack-title"
-          class="font-sans font-light text-3xl lg:text-4xl xl:text-5xl leading-tight tracking-tight text-text animate-slide-up"
-        >
-          Tech Stack
-        </h2>
-        <p class="mt-4 text-lg lg:text-xl text-text-muted animate-slide-up animate-delay-100">
-          Tools and technologies I work with daily
-        </p>
-      </header>
+    <div class="container-editorial">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-16" data-reveal>
+        <div>
+          <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
+            03 / Technical Stack
+          </p>
+          <h2
+            id="tech-stack-title"
+            class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text"
+          >
+            Tools I Build With Daily
+          </h2>
+        </div>
 
-      <div class="space-y-12 lg:space-y-16 max-w-5xl mx-auto">
-        <TechCategory
-          v-for="category in categories"
+        <p class="text-sm sm:text-base text-text-muted max-w-md">
+          Filter by layer to inspect languages, frameworks, data stores, and infrastructure.
+        </p>
+      </div>
+
+      <!-- Category Tabs -->
+      <div
+        role="tablist"
+        aria-label="Technology stack categories"
+        class="flex flex-wrap gap-2 mb-10 pb-6 border-b border-border"
+        data-reveal
+      >
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === 'All'"
+          @click="activeTab = 'All'"
+          class="px-4 py-2 min-h-[44px] rounded-md text-sm font-medium border transition-colors duration-200"
+          :class="
+            activeTab === 'All'
+              ? 'bg-accent text-accent-fg border-accent'
+              : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-border-strong'
+          "
+        >
+          All ({{ totalCount }})
+        </button>
+
+        <button
+          v-for="cat in categories"
+          :key="cat.title"
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === cat.title"
+          @click="activeTab = cat.title"
+          class="px-4 py-2 min-h-[44px] rounded-md text-sm font-medium border transition-colors duration-200"
+          :class="
+            activeTab === cat.title
+              ? 'bg-accent text-accent-fg border-accent'
+              : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-border-strong'
+          "
+        >
+          {{ cat.title }}
+        </button>
+      </div>
+
+      <!-- Filtered Tech Groups -->
+      <div class="space-y-10">
+        <div
+          v-for="category in visibleCategories"
           :key="category.title"
-          :category="category"
-        />
+          class="grid lg:grid-cols-12 gap-6 items-start"
+          data-reveal
+        >
+          <div class="lg:col-span-3">
+            <h3 class="font-display font-semibold text-lg text-text">
+              {{ category.title }}
+            </h3>
+            <p class="font-mono-meta text-xs text-text-muted mt-1">
+              {{ category.items.length }} technologies
+            </p>
+          </div>
+
+          <div class="lg:col-span-9 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            <div
+              v-for="item in category.items"
+              :key="item.name"
+              class="group flex items-center gap-3 px-4 py-3.5 rounded-md border border-border bg-bg-elevated hover:border-border-strong hover:-translate-y-0.5 transition-all duration-200"
+            >
+              <SimpleIcon
+                :name="item.icon"
+                :color="item.color"
+                class="w-5 h-5 shrink-0"
+                aria-hidden="true"
+              />
+              <span class="text-sm font-medium text-text truncate">
+                {{ item.name }}
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import TechCategory from '~/components/TechCategory.vue'
-import { Code2, Monitor, Server, Database, Cloud, Smartphone } from 'lucide-vue-next'
+import { ref, computed } from 'vue'
+import SimpleIcon from '~/components/SimpleIcon.vue'
+
+const activeTab = ref<string>('All')
 
 const categories = [
   {
     title: 'Languages',
-    icon: Code2,
     items: [
       { name: 'PHP', icon: 'php', color: '#777BB4' },
       { name: 'TypeScript', icon: 'typescript', color: '#3178C6' },
@@ -49,7 +125,6 @@ const categories = [
   },
   {
     title: 'Frontend',
-    icon: Monitor,
     items: [
       { name: 'Vue', icon: 'vuedotjs', color: '#42B883' },
       { name: 'Nuxt', icon: 'nuxtdotjs', color: '#00DC82' },
@@ -61,17 +136,15 @@ const categories = [
   },
   {
     title: 'Backend',
-    icon: Server,
     items: [
       { name: 'Laravel', icon: 'laravel', color: '#FF2D20' },
       { name: 'Node.js', icon: 'nodedotjs', color: '#339933' },
-      { name: 'REST API', icon: 'rest', color: '#000000' },
+      { name: 'REST API', icon: 'rest', color: '#3b82f6' },
       { name: 'GraphQL', icon: 'graphql', color: '#E10098' },
     ],
   },
   {
     title: 'Database',
-    icon: Database,
     items: [
       { name: 'MySQL', icon: 'mysql', color: '#4479A1' },
       { name: 'PostgreSQL', icon: 'postgresql', color: '#336791' },
@@ -81,7 +154,6 @@ const categories = [
   },
   {
     title: 'DevOps & Infrastructure',
-    icon: Cloud,
     items: [
       { name: 'Linux', icon: 'linux', color: '#FCC624' },
       { name: 'Docker', icon: 'docker', color: '#2496ED' },
@@ -95,15 +167,22 @@ const categories = [
   },
   {
     title: 'Mobile & Android',
-    icon: Smartphone,
     items: [
       { name: 'Android', icon: 'android', color: '#3DDC84' },
       { name: 'AOSP', icon: 'android', color: '#3DDC84' },
       { name: 'LineageOS', icon: 'lineageos', color: '#1E90FF' },
       { name: 'Kernel Development', icon: 'linux', color: '#FCC624' },
       { name: 'SELinux', icon: 'linux', color: '#FCC624' },
-      { name: 'Build System (Soong/Make)', icon: 'gnubash', color: '#4EAA25' },
+      { name: 'Build System', icon: 'gnubash', color: '#4EAA25' },
     ],
   },
 ] as const
+
+const totalCount = computed(() => categories.reduce((sum, c) => sum + c.items.length, 0))
+
+const visibleCategories = computed(() =>
+  activeTab.value === 'All'
+    ? categories
+    : categories.filter((c) => c.title === activeTab.value),
+)
 </script>
