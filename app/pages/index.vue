@@ -7,6 +7,7 @@ import { useTilt3D } from '~/composables/useTilt3D'
 import GlobalScene3D from '~/components/GlobalScene3D.vue'
 import CommandPalette from '~/components/CommandPalette.vue'
 import InteractiveTerminal from '~/components/InteractiveTerminal.vue'
+import RecruiterModal from '~/components/RecruiterModal.vue'
 import Sidebar from '~/components/Sidebar.vue'
 import Footer from '~/components/Footer.vue'
 import Hero from '~/components/sections/Hero.vue'
@@ -22,6 +23,7 @@ const sidebarCollapsed = ref(false)
 const motionPaused = ref(false)
 const paletteOpen = ref(false)
 const terminalOpen = ref(false)
+const recruiterOpen = ref(false)
 
 const onShortcut = (e: KeyboardEvent) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -77,6 +79,7 @@ useTilt3D()
       @close="paletteOpen = false"
       @toggle-motion="motionPaused = !motionPaused"
       @open-terminal="terminalOpen = true"
+      @open-recruiter="recruiterOpen = true"
     />
 
     <InteractiveTerminal
@@ -84,12 +87,21 @@ useTilt3D()
       @close="terminalOpen = false"
     />
 
+    <RecruiterModal
+      :open="recruiterOpen"
+      @close="recruiterOpen = false"
+    />
+
     <div
       class="relative z-10 flex-1 flex flex-col pt-16 lg:pt-0 transition-[padding-left] duration-300 ease-out"
       :class="sidebarCollapsed ? 'lg:pl-[92px]' : 'lg:pl-[264px]'"
     >
       <main id="main-content" class="flex-1">
-        <Hero :motion-paused="motionPaused" @toggle-motion="motionPaused = !motionPaused" />
+        <Hero
+          :motion-paused="motionPaused"
+          @toggle-motion="motionPaused = !motionPaused"
+          @open-recruiter="recruiterOpen = true"
+        />
         <Projects />
         <GitHubActivity />
         <About />

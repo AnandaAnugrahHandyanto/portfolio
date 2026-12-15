@@ -133,6 +133,7 @@ const emit = defineEmits<{
   (e: 'close'): void
   (e: 'toggle-motion'): void
   (e: 'open-terminal'): void
+  (e: 'open-recruiter'): void
 }>()
 
 const { toggleTheme } = useTheme()
@@ -215,6 +216,15 @@ const commands: CommandItem[] = [
     keywords: 'contact email hire message',
     icon: Mail,
     action: () => scrollToSection('contact'),
+  },
+  {
+    id: 'act-recruiter',
+    label: 'Open Recruiter Quick View (15s Brief)',
+    hint: 'Copyable candidate summary for HR and hiring managers',
+    group: 'Action',
+    keywords: 'recruiter hr hiring manager summary brief copy',
+    icon: Briefcase,
+    action: () => emit('open-recruiter'),
   },
   {
     id: 'act-terminal',

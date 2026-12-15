@@ -68,16 +68,30 @@
                 </a>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border text-xs font-mono-meta text-text-muted">
-                <span>{{ t.hero.status }}</span>
-                <button
-                  type="button"
-                  @click="$emit('toggle-motion')"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border border-border hover:border-accent/60 hover:text-text transition-colors"
-                  :aria-pressed="motionPaused"
-                >
-                  <span>{{ motionPaused ? t.nav.resume3d : t.nav.pause3d }}</span>
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border text-xs font-mono-meta text-text-muted">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span>{{ t.hero.status }}</span>
+                  <span class="px-2 py-0.5 rounded bg-bg-subtle border border-border text-text font-medium">
+                    {{ jakartaTime || '--:--' }} WIB
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    @click="$emit('open-recruiter')"
+                    class="inline-flex items-center px-2.5 py-1.5 min-h-[36px] rounded-lg border border-accent/40 bg-accent-muted text-accent hover:bg-accent-solid hover:text-accent-fg transition-colors"
+                  >
+                    Recruiter Brief
+                  </button>
+                  <button
+                    type="button"
+                    @click="$emit('toggle-motion')"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg border border-border hover:border-accent/60 hover:text-text transition-colors"
+                    :aria-pressed="motionPaused"
+                  >
+                    <span>{{ motionPaused ? t.nav.resume3d : t.nav.pause3d }}</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -99,7 +113,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import MacWindowBar from '~/components/MacWindowBar.vue'
 import { useLocale } from '~/composables/useLocale'
 
@@ -111,7 +125,33 @@ defineProps<{
 
 defineEmits<{
   (e: 'toggle-motion'): void
+  (e: 'open-recruiter'): void
 }>()
 
 const heroCollapsed = ref(false)
+const jakartaTime = ref('')
+let clockTimer: ReturnType<typeof setInterval> | null = null
+
+const updateClock = () => {
+  try {
+    jakartaTime.value = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date())
+  } catch {
+    jakartaTime.value = ''
+  }
+}
+
+onMounted(() => {
+  if (!import.meta.client) return
+  updateClock()
+  clockTimer = setInterval(updateClock, 30000)
+})
+
+onUnmounted(() => {
+  if (clockTimer) clearInterval(clockTimer)
+})
 </script>
