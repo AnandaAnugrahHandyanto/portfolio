@@ -12,6 +12,7 @@ import {
   PanelLeftOpen,
   Menu,
   X,
+  Search,
 } from 'lucide-vue-next'
 import ThemeToggle from '~/components/ThemeToggle.vue'
 import { scrollToSection } from '~/composables/useNavigation'
@@ -26,6 +27,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'toggle-collapse'): void
   (e: 'toggle-motion'): void
+  (e: 'open-palette'): void
 }>()
 
 const mobileOpen = ref(false)
@@ -98,6 +100,14 @@ onUnmounted(() => {
       </a>
 
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          @click="emit('open-palette')"
+          class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-border bg-bg-elevated text-text-muted hover:text-text hover:border-accent/50 transition-colors"
+          aria-label="Open command palette"
+        >
+          <Search class="w-4 h-4" aria-hidden="true" />
+        </button>
         <ThemeToggle />
         <button
           type="button"
@@ -171,6 +181,29 @@ onUnmounted(() => {
         class="h-full bg-accent origin-left transition-transform duration-75"
         :style="{ transform: `scaleX(${scrollProgress})` }"
       />
+    </div>
+
+    <!-- Spotlight Command Palette Trigger -->
+    <div class="px-3 pt-3">
+      <button
+        type="button"
+        @click="emit('open-palette')"
+        class="w-full flex items-center gap-2.5 px-3 min-h-[40px] rounded-xl border border-border bg-bg-subtle/60 text-text-muted hover:text-text hover:border-accent/50 transition-colors"
+        :class="props.collapsed ? 'justify-center px-0' : 'justify-between'"
+        aria-label="Open Spotlight Command Palette"
+        title="Command Palette (Ctrl+K)"
+      >
+        <span class="inline-flex items-center gap-2">
+          <Search class="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+          <span v-if="!props.collapsed" class="text-xs font-medium">Spotlight</span>
+        </span>
+        <span
+          v-if="!props.collapsed"
+          class="font-mono-meta text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated border border-border text-text-muted"
+        >
+          ⌘K
+        </span>
+      </button>
     </div>
 
     <!-- Navigation Links -->

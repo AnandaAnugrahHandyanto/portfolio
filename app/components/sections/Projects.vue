@@ -137,10 +137,10 @@
               </a>
               <button
                 type="button"
-                @click="selectedProject = featuredProject"
-                class="inline-flex items-center px-4 py-2.5 min-h-[44px] rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-bg-subtle transition-colors"
+                @click="openCaseStudy(featuredProject)"
+                class="inline-flex items-center px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold border border-accent/40 bg-accent-muted text-accent hover:bg-accent-solid hover:text-accent-fg transition-colors"
               >
-                Preview Screenshot
+                Read Case Study
               </button>
             </div>
           </div>
@@ -157,9 +157,9 @@
             >
             <button
               type="button"
-              @click="selectedProject = project"
+              @click="openCaseStudy(project)"
               class="relative block w-full overflow-hidden bg-bg-subtle aspect-[16/10] border-b border-border text-left"
-              :aria-label="`Inspect ${project.name} screenshot`"
+              :aria-label="`Open ${project.name} case study`"
             >
               <img
                 :src="project.image"
@@ -207,6 +207,13 @@
                   <component :is="link.icon" class="w-4 h-4" aria-hidden="true" />
                   <span>{{ link.label }}</span>
                 </a>
+                <button
+                  type="button"
+                  @click="openCaseStudy(project)"
+                  class="ml-auto inline-flex items-center px-3.5 py-2 min-h-[44px] rounded-md text-sm font-medium text-accent hover:bg-accent-muted transition-colors"
+                >
+                  Case Study
+                </button>
               </div>
             </div>
             </article>
@@ -215,40 +222,139 @@
       </Transition>
     </div>
 
-    <!-- Accessible Project Screenshot Lightbox Modal (R-26, R-32) -->
+    <!-- Engineering Case Study Modal (R-26, R-32) -->
     <Teleport to="body">
-      <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0"
-        enter-to-class="opacity-100"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="opacity-100"
-        leave-to-class="opacity-0"
-      >
+      <Transition name="filter-stage">
         <div
           v-if="selectedProject"
           role="dialog"
           aria-modal="true"
-          :aria-label="`${selectedProject.name} preview`"
+          :aria-label="`${selectedProject.name} engineering case study`"
           class="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           @click.self="selectedProject = null"
         >
-          <div class="glass-window rounded-2xl max-w-4xl w-full overflow-hidden">
+          <div class="glass-window rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-border-strong">
             <MacWindowBar
-              :title="`${selectedProject.name} (${selectedProject.category})`"
+              :title="`${selectedProject.name.toLowerCase().replace(/\s+/g, '-')}.case-study`"
+              :badge="selectedProject.category"
               interactive
               @close="selectedProject = null"
               @minimize="selectedProject = null"
               @expand="() => {}"
             />
-            <div class="p-4 sm:p-6 bg-bg/60">
-              <img
-                :src="selectedProject.image"
-                :alt="`${selectedProject.name} full interface preview`"
-                width="1200"
-                height="750"
-                class="w-full h-auto max-h-[70vh] object-contain rounded-lg border border-border"
-              />
+
+            <!-- Case Study Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-border bg-bg-subtle/40">
+              <div role="tablist" aria-label="Case study sections" class="flex flex-wrap gap-1.5">
+                <button
+                  v-for="tab in caseStudyTabs"
+                  :key="tab"
+                  type="button"
+                  role="tab"
+                  :aria-selected="caseStudyTab === tab"
+                  @click="caseStudyTab = tab"
+                  class="px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors"
+                  :class="
+                    caseStudyTab === tab
+                      ? 'bg-accent-solid text-accent-fg'
+                      : 'text-text-muted hover:text-text hover:bg-bg-elevated'
+                  "
+                >
+                  {{ tab }}
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <a
+                  v-for="link in selectedProject.links"
+                  :key="link.label"
+                  :href="link.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg border border-border text-xs font-medium text-text hover:border-accent/60 hover:text-accent transition-colors"
+                >
+                  <component :is="link.icon" class="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{{ link.label }}</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-5 sm:p-7 overflow-y-auto flex-1 bg-bg/50">
+              <!-- Tab 1: Overview -->
+              <div v-if="caseStudyTab === 'Overview'" class="space-y-6">
+                <div class="overflow-hidden rounded-xl border border-border bg-bg-subtle aspect-[16/9]">
+                  <img
+                    :src="selectedProject.image"
+                    :alt="`${selectedProject.name} full interface preview`"
+                    width="1200"
+                    height="675"
+                    class="w-full h-full object-cover object-top"
+                  />
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div class="p-5 rounded-2xl border border-border bg-bg-elevated">
+                    <p class="font-mono-meta text-xs text-accent uppercase mb-2">Problem Context</p>
+                    <p class="text-sm text-text-muted leading-relaxed">
+                      {{ selectedProject.caseStudy.problem }}
+                    </p>
+                  </div>
+                  <div class="p-5 rounded-2xl border border-border bg-bg-elevated">
+                    <p class="font-mono-meta text-xs text-accent uppercase mb-2">Delivered Scope</p>
+                    <p class="text-sm text-text-muted leading-relaxed">
+                      {{ selectedProject.caseStudy.scope }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 2: System Architecture -->
+              <div v-else-if="caseStudyTab === 'Architecture'" class="space-y-6">
+                <p class="text-sm text-text-muted leading-relaxed">
+                  End-to-end request and data flow implemented for {{ selectedProject.name }}:
+                </p>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div
+                    v-for="(node, i) in selectedProject.caseStudy.architecture"
+                    :key="node.layer"
+                    class="p-4 rounded-2xl border border-border bg-bg-elevated flex flex-col gap-2"
+                  >
+                    <span class="font-mono-meta text-[11px] text-accent">0{{ i + 1 }} / {{ node.layer }}</span>
+                    <p class="font-display font-bold text-sm text-text">{{ node.component }}</p>
+                    <p class="text-xs text-text-muted leading-relaxed">{{ node.detail }}</p>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-border">
+                  <p class="font-mono-meta text-xs text-text-muted uppercase mb-3">Core Stack</p>
+                  <div class="flex flex-wrap gap-2">
+                    <span
+                      v-for="tech in selectedProject.technologies"
+                      :key="tech"
+                      class="font-mono-meta text-xs px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-text"
+                    >
+                      {{ tech }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 3: Key Engineering Decisions -->
+              <div v-else class="space-y-4">
+                <div
+                  v-for="(item, i) in selectedProject.caseStudy.decisions"
+                  :key="item.title"
+                  class="p-5 rounded-2xl border border-border bg-bg-elevated flex items-start gap-4"
+                >
+                  <span class="font-mono-meta text-xs text-accent pt-0.5 shrink-0">0{{ i + 1 }}</span>
+                  <div>
+                    <h4 class="font-display font-bold text-base text-text">{{ item.title }}</h4>
+                    <p class="text-sm text-text-muted leading-relaxed mt-1">{{ item.rationale }}</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -265,7 +371,11 @@ import MacWindowBar from '~/components/MacWindowBar.vue'
 const categories = ['All', 'Web', 'Computer Vision', 'Mobile'] as const
 type Category = (typeof categories)[number]
 
+const caseStudyTabs = ['Overview', 'Architecture', 'Key Decisions'] as const
+type CaseStudyTab = (typeof caseStudyTabs)[number]
+
 const activeCategory = ref<Category>('All')
+const caseStudyTab = ref<CaseStudyTab>('Overview')
 
 const projects = [
   {
@@ -279,6 +389,22 @@ const projects = [
       { label: 'Live Demo', href: 'https://sekolah.anandaanugrah.me', icon: ExternalLink },
     ],
     image: '/images/projects/sekolah-app.png',
+    caseStudy: {
+      problem:
+        'School administration handled attendance, academic records, and tuition billing across disconnected spreadsheets, causing reconciliation delays and manual payment verification.',
+      scope:
+        'Built a unified multi-role web platform covering student academics, daily attendance, financial ledger reporting, and automated online tuition settlement via Midtrans.',
+      architecture: [
+        { layer: 'Presentation', component: 'Inertia.js + Bootstrap', detail: 'SPA-like page transitions without maintaining a separate REST API layer.' },
+        { layer: 'Application', component: 'Laravel 12 MVC', detail: 'Role-based authorization policies, form requests, and transactional service classes.' },
+        { layer: 'Payments', component: 'Midtrans Snap & Webhook', detail: 'Asynchronous payment status callbacks with signature verification.' },
+        { layer: 'Persistence', component: 'MariaDB Relational Schema', detail: 'Normalized tables for students, classes, invoices, and payment audit logs.' },
+      ],
+      decisions: [
+        { title: 'Inertia.js over decoupled SPA', rationale: 'Eliminated duplicate client/server validation and auth boilerplate while keeping fast client-side navigation.' },
+        { title: 'Idempotent webhook handling', rationale: 'Midtrans payment callbacks update invoice states inside database transactions so duplicate retries never double-credit tuition.' },
+      ],
+    },
   },
   {
     name: 'Edge Vision',
@@ -291,6 +417,22 @@ const projects = [
       { label: 'Live Demo', href: 'https://edgevision.anandaanugrah.me/', icon: ExternalLink },
     ],
     image: '/images/projects/edgevision.png',
+    caseStudy: {
+      problem:
+        'Comparing classical edge detection operators (such as Canny, Sobel, and Laplacian) typically requires running local Python notebooks, making interactive inspection slow for research demos.',
+      scope:
+        'Designed a production-served Flask API and web interface allowing users to upload images, tune operator parameters, and inspect processed outputs immediately.',
+      architecture: [
+        { layer: 'Web Client', component: 'Interactive Preview UI', detail: 'Image upload, parameter controls, and side-by-side result inspection.' },
+        { layer: 'API Layer', component: 'Flask + Pydantic', detail: 'Strict request schema validation for image payloads and threshold parameters.' },
+        { layer: 'Vision Engine', component: 'OpenCV + NumPy', detail: 'In-memory matrix preprocessing, grayscale conversion, and edge operator execution.' },
+        { layer: 'Runtime', component: 'Gunicorn WSGI', detail: 'Multi-worker production serving behind a reverse proxy.' },
+      ],
+      decisions: [
+        { title: 'Pydantic validation at API boundary', rationale: 'Prevents malformed kernel sizes or invalid thresholds from crashing OpenCV routines.' },
+        { title: 'In-memory buffer processing', rationale: 'Processes uploaded images in RAM via NumPy buffers instead of writing temporary files to disk.' },
+      ],
+    },
   },
   {
     name: 'Kas MA-Alamanah',
@@ -303,6 +445,21 @@ const projects = [
       { label: 'Live Demo', href: 'https://pesantrenapp.infinityfreeapp.com/kas-ma', icon: ExternalLink },
     ],
     image: '/images/projects/kas-ma-alamanah.png',
+    caseStudy: {
+      problem:
+        'Manual cashbook tracking for school treasury operations made monthly summaries error-prone and difficult to audit.',
+      scope:
+        'Delivered a lightweight PHP web ledger for structured income/expense entry, balance calculation, and printable financial summaries.',
+      architecture: [
+        { layer: 'Frontend', component: 'HTML / CSS / JS', detail: 'Lightweight form workflows optimized for low-bandwidth school computers.' },
+        { layer: 'Backend', component: 'PHP Server Scripts', detail: 'Server-rendered transaction processing and report generation.' },
+        { layer: 'Hosting', component: 'Shared LAMP Stack', detail: 'Zero-overhead deployment compatible with standard PHP hosting.' },
+        { layer: 'Reporting', component: 'Structured Ledger Views', detail: 'Chronological cashflow summaries for treasury review.' },
+      ],
+      decisions: [
+        { title: 'Zero-build PHP architecture', rationale: 'Ensured the school could host and maintain the tool on affordable shared hosting without Node or Docker.' },
+      ],
+    },
   },
   {
     name: 'Daily Installment Saver',
@@ -314,6 +471,21 @@ const projects = [
       { label: 'GitHub', href: 'https://github.com/AnandaAnugrahHandyanto/DailyInstallmentSaver.git', icon: Github },
     ],
     image: '/images/projects/dailysaver.png',
+    caseStudy: {
+      problem:
+        'Users setting aside small daily amounts for recurring installments often lose track of remaining targets when relying on generic notes.',
+      scope:
+        'Built an offline-first Android app with declarative UI, local persistence, and progress tracking per savings goal.',
+      architecture: [
+        { layer: 'UI Layer', component: 'Jetpack Compose', detail: 'Reactive Material UI components driven by unidirectional state.' },
+        { layer: 'State', component: 'MVVM ViewModels', detail: 'Lifecycle-aware state holders exposing reactive flows to screens.' },
+        { layer: 'Storage', component: 'Room SQLite', detail: 'Compile-time verified SQL queries and offline-first local persistence.' },
+        { layer: 'Language', component: 'Kotlin Coroutines', detail: 'Non-blocking database reads and writes off the main UI thread.' },
+      ],
+      decisions: [
+        { title: 'Offline-first with Room', rationale: 'Guarantees instant startup and full functionality without requiring user accounts or cloud connectivity.' },
+      ],
+    },
   },
   {
     name: 'Sistem Informasi Management',
@@ -326,6 +498,21 @@ const projects = [
       { label: 'Live Demo', href: 'https://sistem-informasi-management.vercel.app/', icon: ExternalLink },
     ],
     image: '/images/projects/sim.png',
+    caseStudy: {
+      problem:
+        'Students needed a fast, zero-login workspace to organize class schedules, assignments, and reminders directly in the browser.',
+      scope:
+        'Created a client-side academic organizer with schedule views, personal agenda items, and persistent browser storage.',
+      architecture: [
+        { layer: 'UI', component: 'Responsive HTML / CSS', detail: 'Clean dashboard layout accessible on mobile and desktop browsers.' },
+        { layer: 'Logic', component: 'Vanilla JavaScript', detail: 'Event scheduling, filtering, and reminder state management.' },
+        { layer: 'Persistence', component: 'Web LocalStorage', detail: 'Instant client-side data retention with zero backend latency.' },
+        { layer: 'Delivery', component: 'Static Edge Hosting', detail: 'Deployed on Vercel for fast global static asset delivery.' },
+      ],
+      decisions: [
+        { title: 'Client-side LocalStorage', rationale: 'Removed signup friction so students can start organizing schedules immediately.' },
+      ],
+    },
   },
   {
     name: 'Calendar App',
@@ -338,11 +525,31 @@ const projects = [
       { label: 'Live Demo', href: 'https://kalender-pi.vercel.app/', icon: ExternalLink },
     ],
     image: '/images/projects/calendar.png',
+    caseStudy: {
+      problem:
+        'Standard digital calendars rarely display Indonesian national holidays alongside traditional Javanese Pasaran dates in one clean interface.',
+      scope:
+        'Engineered a responsive web calendar computing Javanese calendar cycles, highlighting national holidays, and supporting personal event notes.',
+      architecture: [
+        { layer: 'View', component: 'Responsive Grid UI', detail: 'Month navigation and clear daily cells for dual calendar metadata.' },
+        { layer: 'Date Engine', component: 'JavaScript Date & Pasaran', detail: 'Deterministic calculation mapping Gregorian dates to Javanese Pasaran cycles.' },
+        { layer: 'Events', component: 'Local Event Store', detail: 'Client-side CRUD for personal notes tied to specific dates.' },
+        { layer: 'Hosting', component: 'Vercel Static', detail: 'Lightweight static bundle with fast initial paint.' },
+      ],
+      decisions: [
+        { title: 'Deterministic Pasaran calculation', rationale: 'Computes Javanese dates mathematically rather than relying on hardcoded yearly lookup tables.' },
+      ],
+    },
   },
 ] as const
 
 type ProjectItem = (typeof projects)[number]
 const selectedProject = ref<ProjectItem | null>(null)
+
+const openCaseStudy = (project: ProjectItem) => {
+  caseStudyTab.value = 'Overview'
+  selectedProject.value = project
+}
 
 const getCategoryCount = (cat: Category) =>
   cat === 'All' ? projects.length : projects.filter((p) => p.category === cat).length

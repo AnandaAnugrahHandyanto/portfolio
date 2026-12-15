@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useNavigation } from '~/composables/useNavigation'
 import { useSmoothScroll } from '~/composables/useSmoothScroll'
 import { useScrollReveal } from '~/composables/useScrollReveal'
 import { useTilt3D } from '~/composables/useTilt3D'
 import GlobalScene3D from '~/components/GlobalScene3D.vue'
+import CommandPalette from '~/components/CommandPalette.vue'
 import Sidebar from '~/components/Sidebar.vue'
 import Footer from '~/components/Footer.vue'
 import Hero from '~/components/sections/Hero.vue'
@@ -17,10 +18,25 @@ import Contact from '~/components/sections/Contact.vue'
 
 const sidebarCollapsed = ref(false)
 const motionPaused = ref(false)
+const paletteOpen = ref(false)
+
+const onShortcut = (e: KeyboardEvent) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    paletteOpen.value = !paletteOpen.value
+  }
+}
 
 onMounted(() => {
   if (import.meta.client) {
     motionPaused.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.addEventListener('keydown', onShortcut)
+  }
+})
+
+onUnmounted(() => {
+  if (import.meta.client) {
+    window.removeEventListener('keydown', onShortcut)
   }
 })
 
@@ -48,6 +64,13 @@ useTilt3D()
       :collapsed="sidebarCollapsed"
       :motion-paused="motionPaused"
       @toggle-collapse="sidebarCollapsed = !sidebarCollapsed"
+      @toggle-motion="motionPaused = !motionPaused"
+      @open-palette="paletteOpen = true"
+    />
+
+    <CommandPalette
+      :open="paletteOpen"
+      @close="paletteOpen = false"
       @toggle-motion="motionPaused = !motionPaused"
     />
 
