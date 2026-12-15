@@ -230,8 +230,11 @@
           role="dialog"
           aria-modal="true"
           :aria-label="`${selectedProject.name} engineering case study`"
-          class="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          data-lenis-prevent
+          class="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overscroll-none"
           @click.self="selectedProject = null"
+          @wheel.stop
+          @touchmove.stop
         >
           <div class="glass-window rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-border-strong">
             <MacWindowBar
@@ -280,7 +283,7 @@
             </div>
 
             <!-- Tab Content -->
-            <div class="p-5 sm:p-7 overflow-y-auto flex-1 bg-bg/50">
+            <div data-lenis-prevent class="p-5 sm:p-7 overflow-y-auto overscroll-contain flex-1 bg-bg/50">
               <!-- Tab 1: Overview -->
               <div v-if="caseStudyTab === 'Overview'" class="space-y-6">
                 <div class="overflow-hidden rounded-xl border border-border bg-bg-subtle aspect-[16/9]">
@@ -364,9 +367,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { Github, ExternalLink } from 'lucide-vue-next'
 import MacWindowBar from '~/components/MacWindowBar.vue'
+import { setScrollLocked } from '~/composables/useSmoothScroll'
 
 const categories = ['All', 'Web', 'Computer Vision', 'Mobile'] as const
 type Category = (typeof categories)[number]
@@ -551,6 +555,10 @@ const openCaseStudy = (project: ProjectItem) => {
   selectedProject.value = project
 }
 
+watch(selectedProject, (val) => {
+  setScrollLocked(Boolean(val))
+})
+
 const getCategoryCount = (cat: Category) =>
   cat === 'All' ? projects.length : projects.filter((p) => p.category === cat).length
 
@@ -579,6 +587,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  setScrollLocked(false)
   if (import.meta.client) window.removeEventListener('keydown', onKeydown)
 })
 </script>

@@ -16,6 +16,7 @@ import {
 } from 'lucide-vue-next'
 import ThemeToggle from '~/components/ThemeToggle.vue'
 import { scrollToSection } from '~/composables/useNavigation'
+import { setScrollLocked } from '~/composables/useSmoothScroll'
 
 const props = defineProps<{
   activeSection: string
@@ -51,10 +52,9 @@ const closeMobile = () => {
   mobileOpen.value = false
 }
 
-// Clean body scroll lock for mobile drawer (no stuck overflow bug)
+// Clean Lenis + body scroll lock for mobile drawer
 watch(mobileOpen, (open) => {
-  if (!import.meta.client) return
-  document.body.style.overflow = open ? 'hidden' : ''
+  setScrollLocked(open)
 })
 
 const onKeydown = (e: KeyboardEvent) => {
@@ -70,9 +70,9 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  setScrollLocked(false)
   if (import.meta.client) {
     window.removeEventListener('keydown', onKeydown)
-    document.body.style.overflow = ''
   }
 })
 </script>
@@ -280,8 +280,11 @@ onUnmounted(() => {
     >
       <div
         v-if="mobileOpen"
-        class="lg:hidden fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm"
+        data-lenis-prevent
+        class="lg:hidden fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm overscroll-none"
         @click.self="closeMobile"
+        @wheel.stop
+        @touchmove.stop
       >
         <aside
           id="mobile-sidebar"
@@ -310,7 +313,7 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+          <nav data-lenis-prevent class="flex-1 overflow-y-auto overscroll-contain p-3 space-y-1">
             <a
               v-for="item in navItems"
               :key="item.id"

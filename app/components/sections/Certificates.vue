@@ -162,8 +162,11 @@
           role="dialog"
           aria-modal="true"
           :aria-label="`${activeCert.name} certificate`"
-          class="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          data-lenis-prevent
+          class="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overscroll-none"
           @click.self="activeCert = null"
+          @wheel.stop
+          @touchmove.stop
         >
           <div class="glass-window rounded-2xl max-w-3xl w-full overflow-hidden">
             <MacWindowBar
@@ -191,9 +194,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { ExternalLink } from 'lucide-vue-next'
 import MacWindowBar from '~/components/MacWindowBar.vue'
+import { setScrollLocked } from '~/composables/useSmoothScroll'
 
 const issuers = ['All', 'Alibaba Cloud', 'CODEPOLITAN'] as const
 type IssuerFilter = (typeof issuers)[number]
@@ -352,6 +356,10 @@ const certificates = [
 type CertItem = (typeof certificates)[number]
 const activeCert = ref<CertItem | null>(null)
 
+watch(activeCert, (val) => {
+  setScrollLocked(Boolean(val))
+})
+
 const filteredCertificates = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
   return certificates.filter((c) => {
@@ -387,6 +395,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  setScrollLocked(false)
   if (import.meta.client) window.removeEventListener('keydown', onKeydown)
 })
 </script>
