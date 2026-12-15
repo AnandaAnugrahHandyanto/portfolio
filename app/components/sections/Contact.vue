@@ -10,16 +10,16 @@
         <div class="lg:col-span-6 space-y-8" data-reveal>
           <div>
             <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
-              06 / Contact
+              {{ t.contact.eyebrow }}
             </p>
             <h2
               id="contact-title"
               class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text leading-[1.08]"
             >
-              Start a Conversation
+              {{ t.contact.title }}
             </h2>
             <p class="mt-5 text-base sm:text-lg text-text-muted leading-relaxed">
-              Available for freelance, contract, and full-time software engineering roles. Typical response time is within 24 hours.
+              {{ t.contact.subtitle }}
             </p>
           </div>
 
@@ -41,7 +41,7 @@
               >
                 <Check v-if="copied" class="w-4 h-4 text-accent" aria-hidden="true" />
                 <Copy v-else class="w-4 h-4" aria-hidden="true" />
-                <span>{{ copied ? 'Copied' : 'Copy Email' }}</span>
+                <span>{{ copied ? t.contact.copied : t.contact.copyEmail }}</span>
               </button>
             </div>
 
@@ -87,15 +87,15 @@
               class="p-6 sm:p-8 space-y-5"
             >
             <div>
-              <h3 class="font-display font-bold text-xl text-text">Send a Direct Note</h3>
+              <h3 class="font-display font-bold text-xl text-text">{{ t.contact.formTitle }}</h3>
               <p class="text-sm text-text-muted mt-1">
-                Draft your message here and open it directly in your email client.
+                {{ t.contact.formSub }}
               </p>
             </div>
 
             <div class="space-y-1.5">
               <label for="contact-name" class="block text-sm font-medium text-text">
-                Your Name
+                {{ t.contact.nameLabel }}
               </label>
               <input
                 id="contact-name"
@@ -109,7 +109,7 @@
 
             <div class="space-y-1.5">
               <label for="contact-email" class="block text-sm font-medium text-text">
-                Your Email
+                {{ t.contact.emailLabel }}
               </label>
               <input
                 id="contact-email"
@@ -123,14 +123,14 @@
 
             <div class="space-y-1.5">
               <label for="contact-message" class="block text-sm font-medium text-text">
-                Project or Role Details
+                {{ t.contact.msgLabel }}
               </label>
               <textarea
                 id="contact-message"
                 v-model="form.message"
                 rows="4"
                 required
-                placeholder="Describe the project scope, timeline, or role..."
+                :placeholder="t.contact.msgPlaceholder"
                 class="w-full px-4 py-3 rounded-md border border-border bg-bg text-sm text-text placeholder:text-text-muted/60 focus:border-accent resize-y"
               />
             </div>
@@ -147,7 +147,7 @@
               type="submit"
               class="w-full px-6 py-3.5 min-h-[44px] rounded-xl bg-accent-solid text-accent-fg font-semibold text-sm sm:text-base hover:bg-accent-hover active:scale-[0.99] transition-all"
             >
-              Open Email Draft
+              {{ t.contact.submit }}
             </button>
           </form>
           </div>
@@ -161,6 +161,9 @@
 import { ref, reactive } from 'vue'
 import { Copy, Check, ExternalLink } from 'lucide-vue-next'
 import MacWindowBar from '~/components/MacWindowBar.vue'
+import { useLocale } from '~/composables/useLocale'
+
+const { t } = useLocale()
 
 const copied = ref(false)
 const submitted = ref(false)

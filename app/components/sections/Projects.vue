@@ -9,13 +9,13 @@
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 lg:mb-20" data-reveal>
         <div>
           <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
-            01 / Selected Work
+            {{ t.projects.eyebrow }}
           </p>
           <h2
             id="projects-title"
             class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text"
           >
-            Production Systems &amp; Engineering
+            {{ t.projects.title }}
           </h2>
         </div>
 
@@ -140,7 +140,7 @@
                 @click="openCaseStudy(featuredProject)"
                 class="inline-flex items-center px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold border border-accent/40 bg-accent-muted text-accent hover:bg-accent-solid hover:text-accent-fg transition-colors"
               >
-                Read Case Study
+                {{ t.projects.readCaseStudy }}
               </button>
             </div>
           </div>
@@ -212,7 +212,7 @@
                   @click="openCaseStudy(project)"
                   class="ml-auto inline-flex items-center px-3.5 py-2 min-h-[44px] rounded-md text-sm font-medium text-accent hover:bg-accent-muted transition-colors"
                 >
-                  Case Study
+                  {{ t.projects.caseStudy }}
                 </button>
               </div>
             </div>
@@ -371,6 +371,9 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { Github, ExternalLink } from 'lucide-vue-next'
 import MacWindowBar from '~/components/MacWindowBar.vue'
 import { setScrollLocked } from '~/composables/useSmoothScroll'
+import { useLocale } from '~/composables/useLocale'
+
+const { t } = useLocale()
 
 const categories = ['All', 'Web', 'Computer Vision', 'Mobile'] as const
 type Category = (typeof categories)[number]

@@ -28,9 +28,15 @@
           href="#home"
           class="font-mono-meta text-xs text-text hover:text-accent transition-colors py-2"
         >
-          Back to Top
+          {{ t.footer.backToTop }}
         </a>
       </div>
     </div>
   </footer>
 </template>
+
+<script setup lang="ts">
+import { useLocale } from '~/composables/useLocale'
+
+const { t } = useLocale()
+</script>

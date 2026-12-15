@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import {
   Home,
   FolderKanban,
@@ -18,6 +18,9 @@ import {
 import ThemeToggle from '~/components/ThemeToggle.vue'
 import { scrollToSection } from '~/composables/useNavigation'
 import { setScrollLocked } from '~/composables/useSmoothScroll'
+import { useLocale } from '~/composables/useLocale'
+
+const { locale, t, toggleLocale } = useLocale()
 
 const props = defineProps<{
   activeSection: string
@@ -35,15 +38,15 @@ const emit = defineEmits<{
 
 const mobileOpen = ref(false)
 
-const navItems = [
-  { id: 'home', num: '00', label: 'Overview', icon: Home },
-  { id: 'projects', num: '01', label: 'Projects', icon: FolderKanban },
-  { id: 'about', num: '02', label: 'Approach', icon: Compass },
-  { id: 'tech-stack', num: '03', label: 'Stack', icon: Layers },
-  { id: 'experience', num: '04', label: 'Experience', icon: Briefcase },
-  { id: 'certificates', num: '05', label: 'Credentials', icon: Award },
-  { id: 'contact', num: '06', label: 'Contact', icon: Mail },
-] as const
+const navItems = computed(() => [
+  { id: 'home', num: '00', label: t.value.nav.home, icon: Home },
+  { id: 'projects', num: '01', label: t.value.nav.projects, icon: FolderKanban },
+  { id: 'about', num: '02', label: t.value.nav.about, icon: Compass },
+  { id: 'tech-stack', num: '03', label: t.value.nav.stack, icon: Layers },
+  { id: 'experience', num: '04', label: t.value.nav.experience, icon: Briefcase },
+  { id: 'certificates', num: '05', label: t.value.nav.certificates, icon: Award },
+  { id: 'contact', num: '06', label: t.value.nav.contact, icon: Mail },
+])
 
 const handleNavClick = (id: string) => {
   mobileOpen.value = false
@@ -102,6 +105,14 @@ onUnmounted(() => {
       </a>
 
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          @click="toggleLocale"
+          class="inline-flex items-center justify-center px-2.5 h-11 rounded-xl border border-border bg-bg-elevated font-mono-meta text-xs font-semibold text-text hover:border-accent/50 transition-colors"
+          :aria-label="locale === 'en' ? 'Ganti ke Bahasa Indonesia' : 'Switch to English'"
+        >
+          {{ locale.toUpperCase() }}
+        </button>
         <button
           type="button"
           @click="emit('open-terminal')"
@@ -242,7 +253,7 @@ onUnmounted(() => {
         v-if="!props.collapsed"
         class="px-3 pb-2 font-mono-meta text-[10px] uppercase tracking-widest text-text-muted/70"
       >
-        Navigation
+        {{ t.nav.navigation }}
       </p>
 
       <a
@@ -282,17 +293,26 @@ onUnmounted(() => {
 
     <!-- Footer Controls -->
     <div
-      class="p-3 border-t border-border bg-bg-subtle/40 flex items-center gap-2"
+      class="p-3 border-t border-border bg-bg-subtle/40 flex items-center gap-1.5"
       :class="props.collapsed ? 'flex-col justify-center' : 'justify-between'"
     >
+      <button
+        type="button"
+        @click="toggleLocale"
+        class="inline-flex items-center justify-center px-2.5 h-10 rounded-xl border border-border bg-bg-elevated text-[11px] font-mono-meta font-semibold text-text hover:border-accent/50 transition-colors"
+        :aria-label="locale === 'en' ? 'Ganti ke Bahasa Indonesia' : 'Switch to English'"
+        :title="locale === 'en' ? 'Switch to Indonesian' : 'Switch to English'"
+      >
+        {{ locale.toUpperCase() }}
+      </button>
       <button
         type="button"
         @click="emit('toggle-motion')"
         class="inline-flex items-center justify-center px-2.5 h-10 rounded-xl border border-border bg-bg-elevated text-[11px] font-mono-meta text-text-muted hover:text-text hover:border-accent/50 transition-colors"
         :aria-pressed="props.motionPaused"
-        :title="props.motionPaused ? 'Resume 3D background' : 'Pause 3D background'"
+        :title="props.motionPaused ? t.nav.resume3d : t.nav.pause3d"
       >
-        {{ props.collapsed ? (props.motionPaused ? '3D' : '3D*') : (props.motionPaused ? 'Resume 3D' : 'Pause 3D') }}
+        {{ props.collapsed ? (props.motionPaused ? '3D' : '3D*') : (props.motionPaused ? t.nav.resume3d : t.nav.pause3d) }}
       </button>
       <ThemeToggle />
     </div>

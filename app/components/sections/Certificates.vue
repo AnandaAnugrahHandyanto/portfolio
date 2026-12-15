@@ -8,13 +8,13 @@
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 lg:mb-16" data-reveal>
         <div>
           <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
-            05 / Credentials
+            {{ t.certificates.eyebrow }}
           </p>
           <h2
             id="certificates-title"
             class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text"
           >
-            Certifications &amp; Courses
+            {{ t.certificates.title }}
           </h2>
         </div>
 
@@ -41,13 +41,13 @@
 
           <div class="flex flex-col gap-1">
             <label for="cert-search" class="text-xs font-mono-meta text-text-muted">
-              Search credentials
+              {{ t.certificates.searchLabel }}
             </label>
             <input
               id="cert-search"
               v-model="searchQuery"
               type="search"
-              placeholder="e.g. DevOps, Docker, CSS"
+              :placeholder="t.certificates.searchPlaceholder"
               class="px-3.5 py-2 min-h-[44px] rounded-md border border-border bg-bg-elevated text-sm text-text placeholder:text-text-muted/60 focus:border-accent"
             />
           </div>
@@ -198,6 +198,9 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { ExternalLink } from 'lucide-vue-next'
 import MacWindowBar from '~/components/MacWindowBar.vue'
 import { setScrollLocked } from '~/composables/useSmoothScroll'
+import { useLocale } from '~/composables/useLocale'
+
+const { t } = useLocale()
 
 const issuers = ['All', 'Alibaba Cloud', 'CODEPOLITAN'] as const
 type IssuerFilter = (typeof issuers)[number]

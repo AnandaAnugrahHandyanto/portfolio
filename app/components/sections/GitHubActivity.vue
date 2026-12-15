@@ -8,13 +8,13 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12" data-reveal>
         <div>
           <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
-            Live Engineering Pulse / GitHub API
+            {{ t.github.eyebrow }}
           </p>
           <h2
             id="github-title"
             class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text"
           >
-            Recent Open Source Activity
+            {{ t.github.title }}
           </h2>
         </div>
 
@@ -24,7 +24,7 @@
           rel="noopener noreferrer"
           class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-border-strong bg-bg-elevated text-sm font-medium text-text hover:border-accent hover:text-accent transition-colors self-start md:self-auto"
         >
-          <span>View Full GitHub Profile</span>
+          <span>{{ t.github.viewProfile }}</span>
           <ExternalLink class="w-4 h-4" aria-hidden="true" />
         </a>
       </div>
@@ -147,6 +147,9 @@
 
 <script setup lang="ts">
 import { ExternalLink, Star, GitFork } from 'lucide-vue-next'
+import { useLocale } from '~/composables/useLocale'
+
+const { t } = useLocale()
 
 const { data, pending, error, refresh } = useFetch('/api/github', {
   lazy: true,

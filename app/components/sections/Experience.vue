@@ -7,13 +7,13 @@
     <div class="container-editorial">
       <div class="max-w-3xl mb-14 lg:mb-20" data-reveal>
         <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
-          04 / Experience
+          {{ t.experience.eyebrow }}
         </p>
         <h2
           id="experience-title"
           class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text"
         >
-          Engineering Track Record
+          {{ t.experience.title }}
         </h2>
       </div>
 
@@ -32,7 +32,7 @@
               {{ item.period }}
             </span>
             <span class="font-mono-meta text-xs text-text-muted uppercase tracking-wide">
-              {{ item.type === 'oss' ? 'Open Source' : 'Industry' }}
+              {{ item.type === 'oss' ? t.experience.oss : t.experience.industry }}
             </span>
           </div>
 
@@ -57,6 +57,10 @@
 </template>
 
 <script setup lang="ts">
+import { useLocale } from '~/composables/useLocale'
+
+const { t } = useLocale()
+
 const timeline = [
   {
     id: '1',

@@ -123,6 +123,7 @@ import MacWindowBar from '~/components/MacWindowBar.vue'
 import { scrollToSection } from '~/composables/useNavigation'
 import { setScrollLocked } from '~/composables/useSmoothScroll'
 import { useTheme } from '~/composables/useTheme'
+import { useLocale } from '~/composables/useLocale'
 
 const props = defineProps<{
   open: boolean
@@ -135,6 +136,7 @@ const emit = defineEmits<{
 }>()
 
 const { toggleTheme } = useTheme()
+const { toggleLocale } = useLocale()
 const inputRef = ref<HTMLInputElement | null>(null)
 const query = ref('')
 const selectedIndex = ref(0)
@@ -237,6 +239,15 @@ const commands: CommandItem[] = [
         setTimeout(() => (statusNotice.value = ''), 1800)
       }
     },
+  },
+  {
+    id: 'act-lang',
+    label: 'Switch Language (EN / ID)',
+    hint: 'Toggle between English and Bahasa Indonesia',
+    group: 'Action',
+    keywords: 'language bahasa indonesia english locale translate',
+    icon: Compass,
+    action: () => toggleLocale(),
   },
   {
     id: 'act-theme',

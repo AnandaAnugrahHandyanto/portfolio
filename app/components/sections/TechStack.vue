@@ -8,18 +8,18 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-16" data-reveal>
         <div>
           <p class="font-mono-meta text-xs text-accent tracking-wider uppercase mb-3">
-            03 / Technical Stack
+            {{ t.stack.eyebrow }}
           </p>
           <h2
             id="tech-stack-title"
             class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text"
           >
-            Tools I Build With Daily
+            {{ t.stack.title }}
           </h2>
         </div>
 
         <p class="text-sm sm:text-base text-text-muted max-w-md">
-          Filter by layer to inspect languages, frameworks, data stores, and infrastructure.
+          {{ t.stack.subtitle }}
         </p>
       </div>
 
@@ -42,7 +42,7 @@
               : 'bg-bg-elevated text-text-muted border-border hover:text-text hover:border-border-strong'
           "
         >
-          All ({{ totalCount }})
+          {{ t.stack.all }} ({{ totalCount }})
         </button>
 
         <button
@@ -108,6 +108,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import SimpleIcon from '~/components/SimpleIcon.vue'
+import { useLocale } from '~/composables/useLocale'
+
+const { t } = useLocale()
 
 const activeTab = ref<string>('All')
 
