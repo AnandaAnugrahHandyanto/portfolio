@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue'
-import * as THREE from 'three'
+import type * as ThreeNS from 'three'
 
 export type Shape3D = 'icosahedron' | 'torusknot' | 'cube' | 'helix'
 
@@ -20,14 +20,16 @@ const props = defineProps<{
 
 const container = ref<HTMLElement | null>(null)
 
-let renderer: THREE.WebGLRenderer | null = null
-let scene: THREE.Scene | null = null
-let camera: THREE.PerspectiveCamera | null = null
-let heroGroup: THREE.Group | null = null
-let midGroup: THREE.Group | null = null
-let lowerGroup: THREE.Group | null = null
-let particles: THREE.Points | null = null
+let THREE: typeof ThreeNS | null = null
+let renderer: ThreeNS.WebGLRenderer | null = null
+let scene: ThreeNS.Scene | null = null
+let camera: ThreeNS.PerspectiveCamera | null = null
+let heroGroup: ThreeNS.Group | null = null
+let midGroup: ThreeNS.Group | null = null
+let lowerGroup: ThreeNS.Group | null = null
+let particles: ThreeNS.Points | null = null
 let rafId: number | null = null
+let isDestroyed = false
 
 let mouseX = 0
 let mouseY = 0
@@ -43,21 +45,26 @@ function renderOnce() {
   renderer.render(scene, camera)
 }
 
-function buildHeroGeometry(shape: Shape3D) {
-  if (!heroGroup) return
+function disposeObject3D(obj: ThreeNS.Object3D) {
+  if (!THREE) return
+  if (obj instanceof THREE.Mesh) {
+    obj.geometry.dispose()
+    if (Array.isArray(obj.material)) {
+      obj.material.forEach((m) => m.dispose())
+    } else {
+      obj.material.dispose()
+    }
+  }
+  obj.children.forEach(disposeObject3D)
+}
 
-  // Dispose previous meshes cleanly
+function buildHeroGeometry(shape: Shape3D) {
+  if (!THREE || !heroGroup) return
+
   while (heroGroup.children.length > 0) {
     const child = heroGroup.children[0]
     heroGroup.remove(child)
-    if (child instanceof THREE.Mesh) {
-      child.geometry.dispose()
-      if (Array.isArray(child.material)) {
-        child.material.forEach((m) => m.dispose())
-      } else {
-        child.material.dispose()
-      }
-    }
+    disposeObject3D(child)
   }
 
   const wireMat = new THREE.MeshBasicMaterial({
@@ -95,12 +102,10 @@ function buildHeroGeometry(shape: Shape3D) {
     }
     heroGroup.add(helixGroup)
   } else {
-    // Default: icosahedron + octahedron
     heroGroup.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.1, 1), wireMat))
     heroGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.6, 0), innerMat))
   }
 
-  // Dual orbital rings
   const ring1 = new THREE.Mesh(
     new THREE.TorusGeometry(4.5, 0.035, 16, 90),
     new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.36 }),
@@ -120,7 +125,7 @@ function buildHeroGeometry(shape: Shape3D) {
 }
 
 function startLoop() {
-  if (rafId !== null) return
+  if (rafId !== null || isDestroyed) return
   const tick = () => {
     if (!renderer || !scene || !camera || !heroGroup || !midGroup || !lowerGroup || !particles) return
 
@@ -151,7 +156,7 @@ function startLoop() {
 
     renderer.render(scene, camera)
 
-    if (!props.paused) {
+    if (!props.paused && !isDestroyed) {
       rafId = requestAnimationFrame(tick)
     } else {
       rafId = null
@@ -187,8 +192,12 @@ function handleResize() {
   renderOnce()
 }
 
-onMounted(() => {
+onMounted(async () => {
   if (!import.meta.client || !container.value) return
+
+  // Dynamic code-split import so Three.js never blocks initial page paint
+  THREE = await import('three')
+  if (isDestroyed || !container.value) return
 
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120)
@@ -268,10 +277,14 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  isDestroyed = true
   if (rafId !== null) cancelAnimationFrame(rafId)
   if (import.meta.client) {
     window.removeEventListener('mousemove', onPointerMove)
     window.removeEventListener('resize', handleResize)
+  }
+  if (scene) {
+    scene.children.forEach(disposeObject3D)
   }
   if (renderer) {
     renderer.dispose()
